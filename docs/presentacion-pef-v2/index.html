@@ -64,12 +64,16 @@ img,video,canvas,svg{max-width:100%;max-height:100%}
 .v{color:var(--vio)}
 .dim{color:var(--dim)} .low{color:var(--low)} .med{color:var(--med)} .high{color:var(--high)}
 
-/* === FRANJA DE SEÑALÉTICA (arriba de cada diapositiva) === */
-.sign{position:absolute;left:0;top:0;width:100%;height:96px;display:flex;align-items:center;gap:26px;padding:0 120px;
-  background:var(--ink);color:#fff;font:600 30px/1 var(--font);letter-spacing:.02em;border-bottom:6px solid var(--v2)}
-.sign svg{width:46px;height:46px;flex:none}
-.sign .gate{display:inline-grid;place-items:center;width:58px;height:58px;background:var(--v2);color:#fff;border-radius:6px;font:700 36px/1 var(--font);padding-top:4px}
-.sign .num{margin-left:auto;font:600 24px/1 var(--font);letter-spacing:.12em;opacity:.9}
+/* === ENCABEZADO (arriba de cada diapositiva) === */
+.sign{position:absolute;left:120px;right:120px;top:0;height:96px;display:flex;align-items:center;gap:22px;
+  color:var(--dim);font:500 24px/1 var(--font);letter-spacing:.01em;border-bottom:1.5px solid var(--line)}
+.sign .brand{display:flex;align-items:center;gap:12px;color:var(--txt);font:700 26px/1 var(--font);letter-spacing:-.01em}
+.sign .brand img{width:36px;height:36px;border-radius:9px}
+.sign .brand i{font-style:normal;color:var(--vio)}
+.sign .sec{padding-left:22px;border-left:1.5px solid var(--edge);line-height:28px;padding-top:3px}
+.slide[data-label="Portada"] .sign .brand{display:none}
+.slide[data-label="Portada"] .sign .sec{padding-left:0;border-left:0}
+.sign .num{margin-left:auto;font:500 22px/1 var(--font);letter-spacing:.08em;color:var(--faint);padding-top:3px}
 
 /* === TÍTULOS Y TEXTO === */
 .wrap{position:absolute;left:120px;right:120px;top:150px;bottom:70px}
@@ -124,8 +128,6 @@ img,video,canvas,svg{max-width:100%;max-height:100%}
 /* === ENTRADAS ANIMADAS (se disparan al mostrar la diapositiva) === */
 .reveal{opacity:0;transform:translateY(28px);transition:opacity .7s var(--ease),transform .7s var(--ease);transition-delay:var(--d,0s)}
 .slide.visible .reveal{opacity:1;transform:none}
-.slide.visible .sign{animation:signIn .6s var(--ease) both}
-@keyframes signIn{from{transform:translateY(-100%)}to{transform:none}}
 
 /* === CONTROLES FUERA DEL ESCENARIO === */
 .progress{position:fixed;left:0;bottom:0;height:4px;background:var(--v2);z-index:1001;transition:width .4s var(--ease)}
@@ -156,7 +158,7 @@ body.editing [contenteditable="true"]{outline:2px dashed rgba(106,39,223,.5);out
     .s1 .foot b{color:var(--txt);font-weight:600}
     .s1 .foot img{height:84px}
   </style>
-  <div class="sign"><svg viewBox="0 0 64 64"><path d="M8 32h40M34 16l16 16-16 16" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="square"/></svg>Proyecto Integrador · Facultad de Ingeniería<span class="num">PEF · 21.12.2026</span></div>
+  <div class="sign"><span class="brand"><img src="assets/ontimeai-icon.png" alt=""><span>OnTime<i>AI</i></span></span><span class="sec">Proyecto Integrador · Facultad de Ingeniería</span><span class="num">PEF · 21.12.2026</span></div>
   <div class="s1">
     <div class="brand reveal" style="--d:.1s"><img src="assets/ontimeai-icon.png" alt=""><h1>OnTime<span class="v">AI</span></h1></div>
     <p class="sub reveal" style="--d:.25s">Predicción de retrasos aéreos y modelado del efecto cascada</p>
@@ -192,7 +194,7 @@ body.editing [contenteditable="true"]{outline:2px dashed rgba(106,39,223,.5);out
     .s2 .measure{position:absolute;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(3,1fr);column-gap:28px}
     .s2 .measure .card{padding:26px 32px} .s2 .measure h3{font-size:30px;margin-bottom:8px} .s2 .measure p{font-size:24px}
   </style>
-  <div class="sign"><span class="gate">A</span>El problema<span class="num"></span></div>
+  <div class="sign"><span class="brand"><img src="assets/ontimeai-icon.png" alt=""><span>OnTime<i>AI</i></span></span><span class="sec">El problema</span><span class="num"></span></div>
   <div class="wrap s2">
     <h2 class="t reveal">Más de uno de cada cinco vuelos llega tarde, <span class="v">y empeora</span></h2>
     <div class="cols">
@@ -236,7 +238,7 @@ body.editing [contenteditable="true"]{outline:2px dashed rgba(106,39,223,.5);out
     .s3 .range i.r::after{left:auto;right:0;transform:translateX(50%)}
     .s3 .range i::after{content:"";position:absolute;left:0;top:30px;width:3px;height:34px;background:var(--txt);transform:translateX(-50%)}
   </style>
-  <div class="sign"><span class="gate">A</span>Dónde ocurre<span class="num"></span></div>
+  <div class="sign"><span class="brand"><img src="assets/ontimeai-icon.png" alt=""><span>OnTime<i>AI</i></span></span><span class="sec">Dónde ocurre</span><span class="num"></span></div>
   <div class="wrap s3">
     <h2 class="t sm reveal">No depende solo de cuántos vuelos hay: <span class="v">depende de cómo se programan</span></h2>
     <div class="cols">
@@ -281,7 +283,7 @@ body.editing [contenteditable="true"]{outline:2px dashed rgba(106,39,223,.5);out
     .s4 .legend span::before{content:"";display:inline-block;width:18px;height:18px;border-radius:3px;margin-right:10px;vertical-align:-2px;background:var(--c)}
     .s4 .big .n{font:700 150px/1 var(--font);letter-spacing:-.04em}
   </style>
-  <div class="sign"><span class="gate">A</span>El hallazgo<span class="num"></span></div>
+  <div class="sign"><span class="brand"><img src="assets/ontimeai-icon.png" alt=""><span>OnTime<i>AI</i></span></span><span class="sec">El hallazgo</span><span class="num"></span></div>
   <div class="wrap s4">
     <h2 class="t reveal">La primera causa de demora es <span class="v">el avión que llegó tarde</span></h2>
     <div class="cols">
@@ -315,7 +317,7 @@ body.editing [contenteditable="true"]{outline:2px dashed rgba(106,39,223,.5);out
     .s5 .kpi .n{font-size:104px}
     .s5 .who{position:absolute;left:0;right:0;bottom:20px;display:grid;grid-template-columns:1fr 1fr;column-gap:40px}
   </style>
-  <div class="sign"><span class="gate">A</span>Lo que cuesta<span class="num"></span></div>
+  <div class="sign"><span class="brand"><img src="assets/ontimeai-icon.png" alt=""><span>OnTime<i>AI</i></span></span><span class="sec">Lo que cuesta</span><span class="num"></span></div>
   <div class="wrap s5">
     <h2 class="t reveal">Cada minuto cuenta, y <span class="v">se paga</span></h2>
     <div class="nums">
@@ -342,7 +344,7 @@ body.editing [contenteditable="true"]{outline:2px dashed rgba(106,39,223,.5);out
     .s6 .y{color:var(--low)} .s6 .p{color:var(--med)} .s6 .n{color:var(--faint)}
     .s6 .row.hl span:first-child{font-weight:700}
   </style>
-  <div class="sign"><span class="gate">B</span>El vacío<span class="num"></span></div>
+  <div class="sign"><span class="brand"><img src="assets/ontimeai-icon.png" alt=""><span>OnTime<i>AI</i></span></span><span class="sec">El vacío</span><span class="num"></span></div>
   <div class="wrap s6">
     <h2 class="t sm reveal">Hay mucha información de vuelos, pero casi toda llega <span class="v">cuando la demora ya ocurrió</span></h2>
     <div class="board reveal" style="--d:.25s">
@@ -374,7 +376,7 @@ body.editing [contenteditable="true"]{outline:2px dashed rgba(106,39,223,.5);out
     .s7 .tag{position:absolute;font:700 30px/1 var(--font);transform:translateX(-50%)}
     .s7 .hx{display:grid;grid-template-columns:repeat(19,1fr);column-gap:8px;padding-top:10px;font:400 19px/1 var(--font);color:var(--faint);text-align:center}
   </style>
-  <div class="sign"><span class="gate">B</span>Campo y alcance<span class="num"></span></div>
+  <div class="sign"><span class="brand"><img src="assets/ontimeai-icon.png" alt=""><span>OnTime<i>AI</i></span></span><span class="sec">Campo y alcance</span><span class="num"></span></div>
   <div class="wrap s7">
     <h2 class="t sm reveal">En ATL, de 6 a 19 h, la demora <span class="v">se multiplica por 2,4</span></h2>
     <div class="cols">
@@ -413,7 +415,7 @@ body.editing [contenteditable="true"]{outline:2px dashed rgba(106,39,223,.5);out
     .s8 .row b{font-weight:700;color:var(--vio)}
     .s8 .row span:nth-child(3){color:var(--dim);font-size:25px}
   </style>
-  <div class="sign"><span class="gate">B</span>Objetivos<span class="num"></span></div>
+  <div class="sign"><span class="brand"><img src="assets/ontimeai-icon.png" alt=""><span>OnTime<i>AI</i></span></span><span class="sec">Objetivos</span><span class="num"></span></div>
   <div class="wrap s8">
     <h2 class="t sm reveal">Ocho objetivos, con metas fijadas <span class="v">antes de ver los resultados</span></h2>
     <div class="board reveal" style="--d:.2s">
@@ -443,7 +445,7 @@ body.editing [contenteditable="true"]{outline:2px dashed rgba(106,39,223,.5);out
     .s9 .shots .screen{position:absolute}
     .s9 .a{left:0;top:0;width:800px} .s9 .b{right:0;bottom:0;width:470px}
   </style>
-  <div class="sign"><span class="gate">B</span>El producto<span class="num"></span></div>
+  <div class="sign"><span class="brand"><img src="assets/ontimeai-icon.png" alt=""><span>OnTime<i>AI</i></span></span><span class="sec">El producto</span><span class="num"></span></div>
   <div class="wrap s9">
     <h2 class="t sm reveal">Un motor de predicción, <span class="v">dos perfiles y una API</span></h2>
     <div class="cols">
@@ -474,7 +476,7 @@ body.editing [contenteditable="true"]{outline:2px dashed rgba(106,39,223,.5);out
     .s10 .st:not(:last-child)::after{content:"";position:absolute;right:-26px;top:50%;width:22px;height:22px;border-top:4px solid var(--vio);border-right:4px solid var(--vio);transform:translateY(-50%) rotate(45deg)}
     .s10 .clock{position:absolute;left:0;right:0;bottom:30px;display:flex;justify-content:center}
   </style>
-  <div class="sign"><span class="gate">B</span>La solución en un vistazo<span class="num"></span></div>
+  <div class="sign"><span class="brand"><img src="assets/ontimeai-icon.png" alt=""><span>OnTime<i>AI</i></span></span><span class="sec">La solución en un vistazo</span><span class="num"></span></div>
   <div class="wrap s10">
     <h2 class="t sm reveal">Un ciclo completo <span class="v">cada 15 minutos</span></h2>
     <div class="flow">
@@ -505,7 +507,7 @@ body.editing [contenteditable="true"]{outline:2px dashed rgba(106,39,223,.5);out
     .s11 .facts{position:absolute;right:0;top:230px;width:440px;display:flex;flex-direction:column;gap:26px}
     .s11 .facts .kpi .n{font-size:84px}
   </style>
-  <div class="sign"><span class="gate">B</span>Arquitectura<span class="num"></span></div>
+  <div class="sign"><span class="brand"><img src="assets/ontimeai-icon.png" alt=""><span>OnTime<i>AI</i></span></span><span class="sec">Arquitectura</span><span class="num"></span></div>
   <div class="wrap s11">
     <h2 class="t sm reveal">Serverless en Google Cloud, <span class="v">un escritor a la vez</span></h2>
     <div class="dia reveal" style="--d:.2s">
@@ -547,7 +549,7 @@ body.editing [contenteditable="true"]{outline:2px dashed rgba(106,39,223,.5);out
     .s12 .hbar .track{height:40px}
     .s12 .val small{display:block;margin-top:6px;font:400 21px/1 var(--font);color:var(--dim)}
   </style>
-  <div class="sign"><span class="gate">C</span>El modelo<span class="num"></span></div>
+  <div class="sign"><span class="brand"><img src="assets/ontimeai-icon.png" alt=""><span>OnTime<i>AI</i></span></span><span class="sec">El modelo</span><span class="num"></span></div>
   <div class="wrap s12">
     <h2 class="t sm reveal">LightGBM le ganó a la red neuronal <span class="v">que proponía el anteproyecto</span></h2>
     <div class="cols">
@@ -590,7 +592,7 @@ body.editing [contenteditable="true"]{outline:2px dashed rgba(106,39,223,.5);out
     .s13 .right .card{padding:24px 28px}
     .s13 .right .card p{font-size:24px}
   </style>
-  <div class="sign"><span class="gate">C</span>Cold start<span class="num"></span></div>
+  <div class="sign"><span class="brand"><img src="assets/ontimeai-icon.png" alt=""><span>OnTime<i>AI</i></span></span><span class="sec">Cold start</span><span class="num"></span></div>
   <div class="wrap s13">
     <h2 class="t sm reveal">Sin el historial del avión no hay predicción: <span class="v">hay que ir a buscarlo</span></h2>
     <div class="chain reveal" style="--d:.2s">
@@ -634,7 +636,7 @@ body.editing [contenteditable="true"]{outline:2px dashed rgba(106,39,223,.5);out
     .s14 .vs{display:grid;grid-template-columns:1fr 1fr;gap:26px}
     .s14 .vs .kpi .n{font-size:96px}
   </style>
-  <div class="sign"><span class="gate">C</span>Efecto cascada<span class="num"></span></div>
+  <div class="sign"><span class="brand"><img src="assets/ontimeai-icon.png" alt=""><span>OnTime<i>AI</i></span></span><span class="sec">Efecto cascada</span><span class="num"></span></div>
   <div class="wrap s14">
     <h2 class="t sm reveal">Con poca holgura, la demora no se absorbe: <span class="v">se amplifica</span></h2>
     <div class="cols">
@@ -676,7 +678,7 @@ body.editing [contenteditable="true"]{outline:2px dashed rgba(106,39,223,.5);out
     .s15 .row3{position:absolute;left:0;right:0;bottom:10px;display:grid;grid-template-columns:repeat(4,1fr);column-gap:30px}
     .s15 .row3 .kpi .n{font-size:72px}
   </style>
-  <div class="sign"><span class="gate">C</span>Resultados<span class="num"></span></div>
+  <div class="sign"><span class="brand"><img src="assets/ontimeai-icon.png" alt=""><span>OnTime<i>AI</i></span></span><span class="sec">Resultados</span><span class="num"></span></div>
   <div class="wrap s15">
     <h2 class="t sm reveal">Supera la meta <span class="v">en operación real</span>, sobre vuelos de verdad</h2>
     <div class="scale reveal" style="--d:.25s">
@@ -710,7 +712,7 @@ body.editing [contenteditable="true"]{outline:2px dashed rgba(106,39,223,.5);out
     .s16 .card h3{font-size:44px}
     .s16 .card p{font-size:29px}
   </style>
-  <div class="sign"><span class="gate">D</span>La lección central<span class="num"></span></div>
+  <div class="sign"><span class="brand"><img src="assets/ontimeai-icon.png" alt=""><span>OnTime<i>AI</i></span></span><span class="sec">La lección central</span><span class="num"></span></div>
   <div class="wrap s16">
     <h2 class="t reveal">Un buen test <span class="v">no garantiza producción</span></h2>
     <p class="lede reveal" style="--d:.15s">Tres problemas que solo aparecieron en producción.</p>
@@ -738,7 +740,7 @@ body.editing [contenteditable="true"]{outline:2px dashed rgba(106,39,223,.5);out
     .s17 .miss{display:flex;flex-direction:column;gap:20px}
     .s17 .miss .card{padding:26px 32px} .s17 .miss h3{font-size:31px;margin-bottom:6px} .s17 .miss p{font-size:25px}
   </style>
-  <div class="sign"><span class="gate">D</span>Calidad<span class="num"></span></div>
+  <div class="sign"><span class="brand"><img src="assets/ontimeai-icon.png" alt=""><span>OnTime<i>AI</i></span></span><span class="sec">Calidad</span><span class="num"></span></div>
   <div class="wrap s17">
     <h2 class="t sm reveal"><span class="v">1.490 pruebas</span> automatizadas y CI que solo deja subir la vara</h2>
     <div class="cols">
@@ -777,7 +779,7 @@ body.editing [contenteditable="true"]{outline:2px dashed rgba(106,39,223,.5);out
     .s18 .blink{animation:blink 1.2s steps(2) infinite}
     @keyframes blink{50%{opacity:.25}}
   </style>
-  <div class="sign"><svg viewBox="0 0 64 64"><path d="M8 32h40M34 16l16 16-16 16" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="square"/></svg>Demo en vivo<span class="num"></span></div>
+  <div class="sign"><span class="brand"><img src="assets/ontimeai-icon.png" alt=""><span>OnTime<i>AI</i></span></span><span class="sec">Demo en vivo</span><span class="num"></span></div>
   <div class="s18">
     <h2 class="t reveal" style="margin-bottom:60px">Veamos un vuelo real de hoy <span class="v">en Atlanta</span></h2>
     <div class="board reveal" style="--d:.25s">
@@ -799,7 +801,7 @@ body.editing [contenteditable="true"]{outline:2px dashed rgba(106,39,223,.5);out
     .s19 .h li{list-style:none;font:400 29px/1.35 var(--font);color:var(--dim);margin-bottom:18px;padding-left:30px;position:relative}
     .s19 .h li::before{content:"";position:absolute;left:0;top:14px;width:12px;height:12px;border-radius:50%;background:var(--c)}
   </style>
-  <div class="sign"><span class="gate">E</span>Próximos pasos<span class="num"></span></div>
+  <div class="sign"><span class="brand"><img src="assets/ontimeai-icon.png" alt=""><span>OnTime<i>AI</i></span></span><span class="sec">Próximos pasos</span><span class="num"></span></div>
   <div class="wrap s19">
     <h2 class="t sm reveal">Lo que sigue, <span class="v">en tres horizontes</span></h2>
     <div class="road">
@@ -822,7 +824,7 @@ body.editing [contenteditable="true"]{outline:2px dashed rgba(106,39,223,.5);out
     .s20 .card .k{font:700 64px/1 var(--font);margin:10px 0 18px}
     .s20 .bottom{position:absolute;left:0;right:0;top:660px;display:grid;grid-template-columns:1fr 1fr;column-gap:30px}
   </style>
-  <div class="sign"><span class="gate">E</span>Camino al mercado<span class="num"></span></div>
+  <div class="sign"><span class="brand"><img src="assets/ontimeai-icon.png" alt=""><span>OnTime<i>AI</i></span></span><span class="sec">Camino al mercado</span><span class="num"></span></div>
   <div class="wrap s20">
     <h2 class="t sm reveal">Dos clientes B2B <span class="v">alcanzan el equilibrio</span></h2>
     <div class="steps">
@@ -848,7 +850,7 @@ body.editing [contenteditable="true"]{outline:2px dashed rgba(106,39,223,.5);out
     .s21 .card .lab{color:var(--vio);margin-bottom:20px}
     .s21 .card p{font-size:30px;line-height:1.45}
   </style>
-  <div class="sign"><span class="gate">E</span>Conclusión<span class="num"></span></div>
+  <div class="sign"><span class="brand"><img src="assets/ontimeai-icon.png" alt=""><span>OnTime<i>AI</i></span></span><span class="sec">Conclusión</span><span class="num"></span></div>
   <div class="wrap s21">
     <h2 class="t reveal">Un modelo termina <span class="v">cuando se lo mide contra la realidad</span></h2>
     <div class="cols">
@@ -874,7 +876,7 @@ body.editing [contenteditable="true"]{outline:2px dashed rgba(106,39,223,.5);out
     .s22 .logos img.i{width:96px;height:96px;border-radius:22px}
     .s22 .logos img.u{height:78px}
   </style>
-  <div class="sign"><svg viewBox="0 0 64 64"><path d="M8 32h40M34 16l16 16-16 16" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="square"/></svg>Llegada<span class="num"></span></div>
+  <div class="sign"><span class="brand"><img src="assets/ontimeai-icon.png" alt=""><span>OnTime<i>AI</i></span></span><span class="sec">Llegada</span><span class="num"></span></div>
   <div class="s22">
     <div>
       <h2 class="reveal">Gracias<span class="v">.</span></h2>
@@ -890,7 +892,7 @@ body.editing [contenteditable="true"]{outline:2px dashed rgba(106,39,223,.5);out
      ========================================================= -->
 <section class="slide" data-label="Respaldo: arquitectura" data-backup>
   <style>.r1 .white{position:absolute;left:120px;right:120px;top:140px;bottom:60px;background:#fff;border-radius:14px;padding:24px;display:grid;place-items:center}</style>
-  <div class="sign"><span class="gate">R</span>Respaldo · Arquitectura de despliegue<span class="num"></span></div>
+  <div class="sign"><span class="brand"><img src="assets/ontimeai-icon.png" alt=""><span>OnTime<i>AI</i></span></span><span class="sec">Respaldo · Arquitectura de despliegue</span><span class="num"></span></div>
   <div class="r1"><div class="white"><img src="assets/arquitectura-despliegue.png" alt="Diagrama completo de la arquitectura de despliegue" style="max-height:860px"></div></div>
 </section>
 
@@ -899,7 +901,7 @@ body.editing [contenteditable="true"]{outline:2px dashed rgba(106,39,223,.5);out
     .r2 .board{position:absolute;left:0;right:0;top:120px}
     .r2 .row{grid-template-columns:230px 330px 380px 1fr;font-size:25px;min-height:84px}
   </style>
-  <div class="sign"><span class="gate">R</span>Respaldo · Decisiones tecnológicas<span class="num"></span></div>
+  <div class="sign"><span class="brand"><img src="assets/ontimeai-icon.png" alt=""><span>OnTime<i>AI</i></span></span><span class="sec">Respaldo · Decisiones tecnológicas</span><span class="num"></span></div>
   <div class="wrap r2">
     <h2 class="t sm">Cada elección, con su alternativa descartada</h2>
     <div class="board">
@@ -920,7 +922,7 @@ body.editing [contenteditable="true"]{outline:2px dashed rgba(106,39,223,.5);out
     .r3 .board{position:absolute;left:0;right:0;top:230px}
     .r3 .row{grid-template-columns:200px repeat(5,1fr);min-height:90px}
   </style>
-  <div class="sign"><span class="gate">R</span>Respaldo · Escenarios económicos<span class="num"></span></div>
+  <div class="sign"><span class="brand"><img src="assets/ontimeai-icon.png" alt=""><span>OnTime<i>AI</i></span></span><span class="sec">Respaldo · Escenarios económicos</span><span class="num"></span></div>
   <div class="wrap r3">
     <h2 class="t sm">Desarrollo: 8.550 USD (570 h). Equilibrio: 2 clientes B2B</h2>
     <div class="board">
