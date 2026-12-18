@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OnTimeAI · Pre-entrega final (v2)</title>
+<!-- Tipografía: Hind, la alternativa libre más cercana a Frutiger (señalética de aeropuertos).
+     Va incluida en assets/fonts (licencia OFL) para que el deck no dependa de internet. -->
+<style>
+@font-face{font-family:'Hind';font-style:normal;font-weight:400;font-display:swap;src:url(assets/fonts/hind-400.woff2) format('woff2')}
+@font-face{font-family:'Hind';font-style:normal;font-weight:500;font-display:swap;src:url(assets/fonts/hind-500.woff2) format('woff2')}
+@font-face{font-family:'Hind';font-style:normal;font-weight:600;font-display:swap;src:url(assets/fonts/hind-600.woff2) format('woff2')}
+@font-face{font-family:'Hind';font-style:normal;font-weight:700;font-display:swap;src:url(assets/fonts/hind-700.woff2) format('woff2')}
+/* ===========================================================
+   TEMA: sobrio y claro, como la web (tema claro único)
+   - Violeta del ícono de la app (#6A27DF) solo como acento, sin degradés
+   - Franja superior en tinta oscura, como la señalética de aeropuerto
+   - Semáforo de riesgo de la web, oscurecido para fondo claro
+   Cambiando estas variables cambia todo el deck.
+   =========================================================== */
+:root{
+  --bg:#FAFAF8; --panel:#FFFFFF; --panel2:#F2F0F4; --cell:#1F1D24; --line:#E3E0E7; --edge:#DAD6DF;
+  --ink:#1F1D24; --v1:#6A27DF; --v2:#6A27DF; --vio:#5B22C9; --vio-soft:rgba(106,39,223,.08); --vio-tint:#F2ECFD;
+  --g1:#8E8896; --g2:#C3BEC9; --g3:#DDD9E1; --g4:#ECEAEE;
+  --txt:#18161D; --dim:#5D5865; --faint:#8A8590;
+  --low:#1E8A4C; --med:#C2610B; --high:#C2302E;
+  --font:'Hind',sans-serif;
+  --ease:cubic-bezier(.16,1,.3,1);
+  --stage-bg:#E7E6E9; --slide-bg:var(--bg);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+
+/* ===========================================================
+   BASE DEL ESCENARIO 16:9 (viewport-base.css, completo)
+   =========================================================== */
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:var(--stage-bg,#000)}
+.deck-viewport{position:fixed;inset:0;overflow:hidden;background:var(--stage-bg,#000)}
+.deck-stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;transform-origin:0 0;background:var(--slide-bg,#fff)}
+.slide{position:absolute;inset:0;width:1920px;height:1080px;overflow:hidden;display:block;visibility:hidden;opacity:0;pointer-events:none;background:var(--slide-bg,#fff)}
+.slide.active,.slide.visible{visibility:visible;opacity:1;pointer-events:auto;z-index:1}
+img,video,canvas,svg{max-width:100%;max-height:100%}
+.deck-controls{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:1000}
+@page{size:1920px 1080px;margin:0}
+@media print{
+  /* PDF: cada diapositiva en su estado final, sin animaciones ni controles */
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .reveal{opacity:1!important;transform:none!important;transition:none!important}
+  .slide *,.slide{animation:none!important}
+  .progress,.edit-hotzone,.edit-toggle{display:none!important}
+  html,body{width:1920px;height:auto;overflow:visible;background:#fff}
+  .deck-viewport{position:static;overflow:visible;background:#fff}
+  .deck-stage{position:static;width:auto;height:auto;transform:none!important;background:none}
+  .slide{position:relative;display:block!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;width:1920px;height:1080px;break-after:page;page-break-after:always}
+  .slide:last-child{break-after:auto;page-break-after:auto}
+  .deck-controls{display:none!important}
+}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.2s!important}}
+
+/* ===========================================================
+   FONDO Y TIPOGRAFÍA COMUNES
+   =========================================================== */
+.slide{font-family:var(--font);color:var(--txt);
+  background:var(--bg)}
+.v{color:var(--vio)}
+.dim{color:var(--dim)} .low{color:var(--low)} .med{color:var(--med)} .high{color:var(--high)}
+
+/* === FRANJA DE SEÑALÉTICA (arriba de cada diapositiva) === */
+.sign{position:absolute;left:0;top:0;width:100%;height:96px;display:flex;align-items:center;gap:26px;padding:0 120px;
+  background:var(--ink);color:#fff;font:600 30px/1 var(--font);letter-spacing:.02em;border-bottom:6px solid var(--v2)}
+.sign svg{width:46px;height:46px;flex:none}
+.sign .gate{display:inline-grid;place-items:center;width:58px;height:58px;background:var(--v2);color:#fff;border-radius:6px;font:700 36px/1 var(--font);padding-top:4px}
+.sign .num{margin-left:auto;font:600 24px/1 var(--font);letter-spacing:.12em;opacity:.9}
+
+/* === TÍTULOS Y TEXTO === */
+.wrap{position:absolute;left:120px;right:120px;top:150px;bottom:70px}
+.t{font:700 78px/1.02 var(--font);letter-spacing:-.025em;max-width:1560px}
+.t.sm{font-size:64px}
+.lede{margin-top:22px;font:400 34px/1.35 var(--font);color:var(--dim);max-width:1300px}
+.lab{font:500 20px/1.2 var(--font);letter-spacing:.2em;text-transform:uppercase;color:var(--dim)}
+.src{position:absolute;left:120px;bottom:34px;font:400 19px/1.3 var(--font);color:var(--faint)}
+
+/* === TABLERO (panel oscuro con filas, como un FIDS) === */
+.board{background:var(--panel);border-radius:8px;padding:18px 32px;box-shadow:inset 0 0 0 1.5px var(--edge)}
+.row{display:grid;align-items:center;column-gap:28px;min-height:66px;border-bottom:1px solid var(--line);font:500 30px/1.15 var(--font)}
+.row:last-child{border-bottom:0}
+.row.head{min-height:44px;font:500 18px/1 var(--font);letter-spacing:.2em;text-transform:uppercase;color:var(--dim)}
+.row.hl{background:var(--vio-soft);margin:0 -32px;padding:0 32px;border-radius:6px}
+
+/* === PALETAS SPLIT-FLAP: el recurso firma del deck === */
+.flap{display:inline-flex;gap:5px;vertical-align:middle}
+.flap i{font-style:normal;display:inline-grid;place-items:center;background:var(--cell);border-radius:5px;position:relative;color:var(--txt);font-weight:600;
+  min-width:.72em;padding:.08em .04em 0;height:1.18em;box-shadow:none;color:#fff}
+.flap i.sp{background:transparent;box-shadow:none;width:.32em}
+.flap i.sp::after{display:none}
+.flap i::after{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:#000;opacity:.75}
+.flap.vio i{color:#CDB3FF} .flap.low i{color:var(--low)} .flap.med i{color:var(--med)} .flap.high i{color:var(--high)}
+.slide.visible .flap i{animation:flip .55s steps(1) both}
+@keyframes flip{0%{transform:rotateX(90deg);color:transparent}100%{transform:none}}
+
+/* === TARJETAS Y CIFRAS === */
+.kpi .n{font:700 112px/1 var(--font);letter-spacing:-.03em}
+.kpi .d{margin-top:12px;font:400 27px/1.35 var(--font);color:var(--dim)}
+.card{background:var(--panel);border-radius:8px;padding:38px 40px;box-shadow:inset 0 0 0 1.5px var(--edge)}
+.card h3{font:600 38px/1.1 var(--font);margin-bottom:16px}
+.card p{font:400 28px/1.4 var(--font);color:var(--dim)}
+.dot{display:inline-block;width:18px;height:18px;border-radius:50%;background:currentColor;margin-right:14px;vertical-align:.08em}
+.pill{display:inline-flex;align-items:center;gap:12px;padding:10px 22px 6px;border-radius:999px;background:var(--panel2);font:500 24px/1 var(--font)}
+
+/* === PANTALLAS (capturas del producto) === */
+.screen{background:#fff;border-radius:12px;padding:12px;box-shadow:0 14px 40px rgba(24,22,29,.12),inset 0 0 0 1.5px var(--edge)}
+.screen img{display:block;width:100%;border-radius:9px}
+.screen .bar{display:flex;gap:9px;padding:4px 6px 12px}
+.screen .bar i{width:13px;height:13px;border-radius:50%;background:var(--g3)}
+
+/* === BARRAS (gráficos hechos en CSS) === */
+.hbar{display:grid;grid-template-columns:var(--lw,260px) 1fr var(--vw,120px);align-items:center;column-gap:24px;min-height:58px}
+.hbar .track{height:30px;background:var(--g4);border-radius:4px;overflow:hidden}
+.hbar .fill{height:100%;width:var(--w);background:var(--g2);border-radius:4px;transform-origin:left}
+.hbar.hl .fill{background:var(--v2)}
+.hbar .val{font:600 30px/1 var(--font);text-align:right}
+.slide.visible .hbar .fill{animation:grow 1.1s var(--ease) both;animation-delay:var(--d,.3s)}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+
+/* === ENTRADAS ANIMADAS (se disparan al mostrar la diapositiva) === */
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .7s var(--ease),transform .7s var(--ease);transition-delay:var(--d,0s)}
+.slide.visible .reveal{opacity:1;transform:none}
+.slide.visible .sign{animation:signIn .6s var(--ease) both}
+@keyframes signIn{from{transform:translateY(-100%)}to{transform:none}}
+
+/* === CONTROLES FUERA DEL ESCENARIO === */
+.progress{position:fixed;left:0;bottom:0;height:4px;background:var(--v2);z-index:1001;transition:width .4s var(--ease)}
+.edit-hotzone{position:fixed;top:0;left:0;width:80px;height:80px;z-index:10000;cursor:pointer}
+.edit-toggle{position:fixed;top:18px;left:18px;z-index:10001;opacity:0;pointer-events:none;transition:opacity .3s;
+  border:0;border-radius:10px;padding:10px 14px;background:#fff;color:#111;font:600 15px var(--font);cursor:pointer}
+.edit-toggle.show,.edit-toggle.active{opacity:1;pointer-events:auto}
+body.editing [contenteditable="true"]{outline:2px dashed rgba(106,39,223,.5);outline-offset:4px}
+</style>
+</head>
+<body>
+<div class="deck-viewport">
+<main class="deck-stage" id="deckStage">
+
+<!-- =========================================================
+     1 · PORTADA — Mateo
+     ========================================================= -->
+<section class="slide" data-label="Portada">
+  <style>
+    .s1 .brand{position:absolute;left:120px;top:205px;display:flex;align-items:center;gap:44px}
+    .s1 .brand img{width:200px;height:200px;border-radius:46px;box-shadow:0 12px 30px rgba(24,22,29,.18)}
+    .s1 h1{font:700 220px/.9 var(--font);letter-spacing:-.03em}
+    .s1 .sub{position:absolute;left:126px;top:450px;width:1150px;font:400 46px/1.2 var(--font)}
+    .s1 .board{position:absolute;left:120px;right:120px;top:600px}
+    .s1 .row{grid-template-columns:240px 1fr 190px 360px}
+    .s1 .row .flap{font-size:34px}
+    .s1 .foot{position:absolute;left:120px;right:120px;bottom:48px;display:flex;justify-content:space-between;align-items:flex-end;font:400 23px/1.5 var(--font);color:var(--dim)}
+    .s1 .foot b{color:var(--txt);font-weight:600}
+    .s1 .foot img{height:84px}
+  </style>
+  <div class="sign"><svg viewBox="0 0 64 64"><path d="M8 32h40M34 16l16 16-16 16" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="square"/></svg>Proyecto Integrador · Facultad de Ingeniería<span class="num">PEF · 21.12.2026</span></div>
+  <div class="s1">
+    <div class="brand reveal" style="--d:.1s"><img src="assets/ontimeai-icon.png" alt=""><h1>OnTime<span class="v">AI</span></h1></div>
+    <p class="sub reveal" style="--d:.25s">Predicción de retrasos aéreos y modelado del efecto cascada</p>
+    <div class="board reveal" style="--d:.4s">
+      <div class="row head"><span>Vuelo</span><span>Destino</span><span>Salida UTC</span><span>Riesgo</span></div>
+      <div class="row"><span class="flap" data-t="DL2312" data-d=".7"></span><span class="flap" data-t="NEWARK" data-d=".8"></span><span>17:06</span><span class="med"><i class="dot"></i>Medio · 39 %</span></div>
+      <div class="row"><span class="flap" data-t="DL1588" data-d=".9"></span><span class="flap" data-t="MIAMI" data-d="1"></span><span>23:59</span><span class="high"><i class="dot"></i>Cascada · +18 min</span></div>
+    </div>
+    <div class="foot reveal" style="--d:.7s">
+      <div><b>Santiago Carranza · Lorenzo Galaverna · Facundo Oliva Marchetto · Mateo Pappalardo</b><br>Directores: Ignacio Luciano Carreño · Federico Eduardo Porrini · Leandro Juarez</div>
+      <img src="assets/ucc-color.png" alt="Universidad Católica de Córdoba">
+    </div>
+  </div>
+  <!-- Guion: presentarse, el nombre del proyecto y la pregunta que guía todo: ¿se puede anticipar una demora antes de que se propague? -->
+</section>
+
+<!-- =========================================================
+     2 · EL PROBLEMA — Mateo
+     ========================================================= -->
+<section class="slide" data-label="El problema">
+  <!-- Guion: 33,1 M de operaciones BTS 2021–2025; la demora media pasó de 11,8 a 17,3 min. DOT: demorado ≥15 min, público vuelo por vuelo. EUROCONTROL 17,5 min/vuelo en 2023 ≈ EE. UU. 2025. IATA AHM 732: códigos de causa internos, no públicos. -->
+  <style>
+    .s2 .cols{position:absolute;left:0;right:0;top:230px;display:grid;grid-template-columns:600px 1fr;column-gap:90px}
+    .s2 .chart{display:grid;grid-template-columns:repeat(5,1fr);align-items:end;height:290px;column-gap:34px;border-bottom:2px solid var(--line);padding:0 10px}
+    .s2 .col{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+    .s2 .col b{font:600 30px/1 var(--font);margin-bottom:12px}
+    .s2 .col i{display:block;width:100%;height:var(--h);background:var(--g2);border-radius:6px 6px 0 0;transform-origin:bottom}
+    .s2 .col.last i{background:var(--v2)}
+    .slide.visible .s2 .col i{animation:rise 1s var(--ease) both;animation-delay:var(--d)}
+    @keyframes rise{from{transform:scaleY(0)}to{transform:none}}
+    .s2 .years{display:grid;grid-template-columns:repeat(5,1fr);column-gap:34px;padding:16px 10px 0;text-align:center}
+    .s2 .years span{font:500 24px/1.3 var(--font);color:var(--dim)} .s2 .years small{display:block;font-size:22px;color:var(--faint)}
+    .s2 .measure{position:absolute;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(3,1fr);column-gap:28px}
+    .s2 .measure .card{padding:26px 32px} .s2 .measure h3{font-size:30px;margin-bottom:8px} .s2 .measure p{font-size:24px}
+  </style>
+  <div class="sign"><span class="gate">A</span>El problema<span class="num"></span></div>
+  <div class="wrap s2">
+    <h2 class="t reveal">Más de uno de cada cinco vuelos llega tarde, <span class="v">y empeora</span></h2>
+    <div class="cols">
+      <div class="reveal" style="--d:.2s">
+        <div class="kpi"><div class="n"><span class="flap" data-t="76,3%" data-d=".5"></span></div><div class="d">llegó a tiempo en 2025, contra 81,8 % en 2021</div></div>
+        <div class="kpi" style="margin-top:46px"><div class="n v">+47 %</div><div class="d">más demora media por vuelo</div></div>
+      </div>
+      <div class="reveal" style="--d:.3s">
+        <div class="lab" style="margin-bottom:22px">Demora media por vuelo llegado (min)</div>
+        <div class="chart">
+          <div class="col"><b>11,8</b><i style="--h:41%;--d:.4s"></i></div>
+          <div class="col"><b>15,2</b><i style="--h:63%;--d:.5s"></i></div>
+          <div class="col"><b>15,2</b><i style="--h:63%;--d:.6s"></i></div>
+          <div class="col"><b>15,9</b><i style="--h:68%;--d:.7s"></i></div>
+          <div class="col last"><b>17,3</b><i style="--h:78%;--d:.8s"></i></div>
+        </div>
+        <div class="years"><span>2021<small>81,8 %</small></span><span>2022<small>76,6 %</small></span><span>2023<small>78,2 %</small></span><span>2024<small>77,9 %</small></span><span>2025<small>76,3 %</small></span></div>
+      </div>
+    </div>
+    <div class="measure reveal" style="--d:.6s">
+      <div class="card"><h3>DOT · EE. UU.</h3><p>Demora = 15 min o más. El que usamos.</p></div>
+      <div class="card"><h3>EUROCONTROL · Europa</h3><p>17,5 min promedio en 2023.</p></div>
+      <div class="card"><h3>IATA · AHM 732</h3><p>Códigos de causa, internos.</p></div>
+    </div>
+  </div>
+  <p class="src">Elaboración propia sobre 33.106.977 operaciones de BTS, 2021–2025 · EUROCONTROL CODA Digest 2023 · IPI §6.1.1–6.1.2</p>
+</section>
+
+<!-- =========================================================
+     3 · DÓNDE OCURRE — Mateo
+     ========================================================= -->
+<section class="slide" data-label="Dónde ocurre">
+  <!-- Guion: ATL 1,6 M de salidas (4,82 % del país), sexto más puntual de los 30 mayores. Delta y American vuelan volúmenes parecidos: la diferencia es la holgura entre rotaciones. -->
+  <style>
+    .s3 .cols{position:absolute;left:0;right:0;top:220px;display:grid;grid-template-columns:1020px 1fr;column-gap:80px}
+    .s3 .hbar{--lw:250px;--vw:110px;min-height:52px}
+    .s3 .hbar span:first-child{font:500 27px/1 var(--font)}
+    .s3 .air{display:flex;flex-direction:column;gap:26px}
+    .s3 .range{position:relative;height:18px;border-radius:9px;background:linear-gradient(90deg,var(--low),var(--med) 55%,var(--high));margin:56px 0 10px}
+    .s3 .range i{position:absolute;top:-38px;transform:translateX(-50%);font:600 24px/1 var(--font);white-space:nowrap}
+    .s3 .range i.r::after{left:auto;right:0;transform:translateX(50%)}
+    .s3 .range i::after{content:"";position:absolute;left:0;top:30px;width:3px;height:34px;background:var(--txt);transform:translateX(-50%)}
+  </style>
+  <div class="sign"><span class="gate">A</span>Dónde ocurre<span class="num"></span></div>
+  <div class="wrap s3">
+    <h2 class="t sm reveal">No depende solo de cuántos vuelos hay: <span class="v">depende de cómo se programan</span></h2>
+    <div class="cols">
+      <div class="reveal" style="--d:.2s">
+        <div class="lab" style="margin-bottom:14px">Los 10 aeropuertos con más salidas · % con demora ≥ 15 min</div>
+        <div class="hbar hl" style="--w:74.9%;--d:.3s"><span>ATL · Atlanta</span><div class="track"><div class="fill"></div></div><span class="val">18,8 %</span></div>
+        <div class="hbar" style="--w:96.4%;--d:.35s"><span>DFW · Dallas</span><div class="track"><div class="fill"></div></div><span class="val">24,2 %</span></div>
+        <div class="hbar" style="--w:95.6%;--d:.4s"><span>DEN · Denver</span><div class="track"><div class="fill"></div></div><span class="val">24,0 %</span></div>
+        <div class="hbar" style="--w:88%;--d:.45s"><span>ORD · Chicago</span><div class="track"><div class="fill"></div></div><span class="val">22,1 %</span></div>
+        <div class="hbar" style="--w:86.9%;--d:.5s"><span>CLT · Charlotte</span><div class="track"><div class="fill"></div></div><span class="val">21,8 %</span></div>
+        <div class="hbar" style="--w:70.5%;--d:.55s"><span>LAX · Los Ángeles</span><div class="track"><div class="fill"></div></div><span class="val">17,7 %</span></div>
+        <div class="hbar" style="--w:76.1%;--d:.6s"><span>PHX · Phoenix</span><div class="track"><div class="fill"></div></div><span class="val">19,1 %</span></div>
+        <div class="hbar" style="--w:92.4%;--d:.65s"><span>LAS · Las Vegas</span><div class="track"><div class="fill"></div></div><span class="val">23,2 %</span></div>
+        <div class="hbar" style="--w:75.7%;--d:.7s"><span>SEA · Seattle</span><div class="track"><div class="fill"></div></div><span class="val">19,0 %</span></div>
+        <div class="hbar" style="--w:100%;--d:.75s"><span>MCO · Orlando</span><div class="track"><div class="fill"></div></div><span class="val">25,1 %</span></div>
+      </div>
+      <div class="air reveal" style="--d:.5s">
+        <div class="card"><h3>ATL tiene más salidas que nadie…</h3><p>1,6 M de salidas, y aun así es el sexto más puntual de los 30 con más tráfico.</p></div>
+        <div class="card"><h3>Entre aerolíneas, el doble</h3>
+          <div class="range"><i style="left:0%;transform:none">Endeavor 13,1 %</i><i class="r" style="left:100%;transform:translateX(-100%)">Frontier 27,9 %</i></div>
+          <p style="margin-top:26px">Delta 16,3 % vs. American 22,7 %, con volumen parecido.</p></div>
+      </div>
+    </div>
+  </div>
+  <p class="src">Elaboración propia sobre BTS 2021–2025 · IPI §6.1.3, Tabla 3</p>
+</section>
+
+<!-- =========================================================
+     4 · EL HALLAZGO — Mateo
+     ========================================================= -->
+<section class="slide" data-label="El hallazgo">
+  <style>
+    .s4 .cols{position:absolute;left:0;right:0;top:250px;display:grid;grid-template-columns:1fr 520px;column-gap:90px}
+    .s4 .yr{display:grid;grid-template-columns:90px 1fr;align-items:center;column-gap:22px;margin-bottom:22px}
+    .s4 .yr b{font:500 26px/1 var(--font);color:var(--dim)}
+    .s4 .stack{display:flex;height:64px;border-radius:6px;overflow:hidden;transform-origin:left}
+    .slide.visible .s4 .stack{animation:grow 1s var(--ease) both;animation-delay:var(--d)}
+    .s4 .stack i{display:grid;place-items:center;font:600 24px/1 var(--font);font-style:normal;color:#0a0a0a}
+    .s4 .a{background:var(--v2);color:#fff!important}
+    .s4 .b{background:var(--g1);color:#fff!important} .s4 .c{background:var(--g2);color:var(--txt)!important} .s4 .e{background:var(--g3);color:var(--dim)!important}
+    .s4 .legend{display:flex;gap:34px;margin-top:18px;font:400 24px/1 var(--font);color:var(--dim)}
+    .s4 .legend span::before{content:"";display:inline-block;width:18px;height:18px;border-radius:3px;margin-right:10px;vertical-align:-2px;background:var(--c)}
+    .s4 .big .n{font:700 150px/1 var(--font);letter-spacing:-.04em}
+  </style>
+  <div class="sign"><span class="gate">A</span>El hallazgo<span class="num"></span></div>
+  <div class="wrap s4">
+    <h2 class="t reveal">La primera causa de demora es <span class="v">el avión que llegó tarde</span></h2>
+    <div class="cols">
+      <div class="reveal" style="--d:.2s">
+        <div class="lab" style="margin-bottom:22px">Minutos de demora imputados, por causa</div>
+        <div class="yr"><b>2021</b><div class="stack" style="--d:.3s"><i class="a" style="flex:35">35 %</i><i class="b" style="flex:41">41 %</i><i class="c" style="flex:17">17 %</i><i class="e" style="flex:7">7</i></div></div>
+        <div class="yr"><b>2022</b><div class="stack" style="--d:.4s"><i class="a" style="flex:38">38 %</i><i class="b" style="flex:40">40 %</i><i class="c" style="flex:17">17 %</i><i class="e" style="flex:6">6</i></div></div>
+        <div class="yr"><b>2023</b><div class="stack" style="--d:.5s"><i class="a" style="flex:40">40 %</i><i class="b" style="flex:36">36 %</i><i class="c" style="flex:18">18 %</i><i class="e" style="flex:5">5</i></div></div>
+        <div class="yr"><b>2024</b><div class="stack" style="--d:.6s"><i class="a" style="flex:40">40 %</i><i class="b" style="flex:35">35 %</i><i class="c" style="flex:19">19 %</i><i class="e" style="flex:6">6</i></div></div>
+        <div class="yr"><b>2025</b><div class="stack" style="--d:.7s"><i class="a" style="flex:39">39 %</i><i class="b" style="flex:32">32 %</i><i class="c" style="flex:22">22 %</i><i class="e" style="flex:6">6</i></div></div>
+        <div class="legend"><span style="--c:var(--v1)">Avión que llegó tarde</span><span style="--c:var(--g1)">Aerolínea</span><span style="--c:var(--g2)">Sistema aéreo</span><span style="--c:var(--g3)">Clima</span></div>
+      </div>
+      <div class="reveal" style="--d:.5s">
+        <div class="big"><div class="n v">38,8 %</div><div class="kpi"><div class="d" style="margin-top:4px">de los minutos de demora. Clima: 5,9 %.</div></div></div>
+        <div class="card" style="margin-top:44px"><h3>Europa llega a lo mismo</h3><p>EUROCONTROL: 46 % de demora reaccionaria en 2023.</p></div>
+      </div>
+    </div>
+  </div>
+  <p class="src">Elaboración propia sobre BTS 2021–2025 · EUROCONTROL CODA Digest 2023 · IPI §6.1.4, Figura 2</p>
+  <!-- Guion: la causa la declara la aerolínea y no se audita (pregunta probable). EUROCONTROL lo confirma por otra vía. -->
+</section>
+
+<!-- =========================================================
+     5 · LO QUE CUESTA — Mateo
+     ========================================================= -->
+<section class="slide" data-label="Lo que cuesta">
+  <!-- Guion: ~8 % de ingresos ≈ 60.000 M USD/año. NEXTOR 2007: 32.900 M USD, 16.700 M a pasajeros. -->
+  <style>
+    .s5 .nums{position:absolute;left:0;right:0;top:250px;display:grid;grid-template-columns:repeat(3,1fr);column-gap:40px}
+    .s5 .kpi{border-top:3px solid var(--vio);padding-top:30px}
+    .s5 .kpi .n{font-size:104px}
+    .s5 .who{position:absolute;left:0;right:0;bottom:20px;display:grid;grid-template-columns:1fr 1fr;column-gap:40px}
+  </style>
+  <div class="sign"><span class="gate">A</span>Lo que cuesta<span class="num"></span></div>
+  <div class="wrap s5">
+    <h2 class="t reveal">Cada minuto cuenta, y <span class="v">se paga</span></h2>
+    <div class="nums">
+      <div class="kpi reveal" style="--d:.2s"><div class="n"><span class="flap vio" data-t="100,8" data-d=".4"></span></div><div class="d">USD por minuto de avión demorado (A4A, 2024)</div></div>
+      <div class="kpi reveal" style="--d:.35s"><div class="n">~8 %</div><div class="d">de los ingresos se pierde en disrupciones</div></div>
+      <div class="kpi reveal" style="--d:.5s"><div class="n">32.900</div><div class="d">M USD costaron las demoras en EE. UU. (NEXTOR, 2007)</div></div>
+    </div>
+    <div class="who reveal" style="--d:.7s">
+      <div class="card"><h3>Para el pasajero</h3><p>Se entera tarde, ya en el aeropuerto.</p></div>
+      <div class="card"><h3>Para el operador</h3><p>Puede reasignar puertas y tripulaciones antes.</p></div>
+    </div>
+  </div>
+  <p class="src">IPI §6.1.5 · Ball et al. (2010) · Airlines for America (2024)</p>
+</section>
+
+<!-- =========================================================
+     6 · EL VACÍO — Santiago
+     ========================================================= -->
+<section class="slide" data-label="El vacío">
+  <style>
+    .s6 .board{position:absolute;left:0;right:0;top:250px}
+    .s6 .row{grid-template-columns:420px repeat(4,1fr)}
+    .s6 .row span:not(:first-child){font-size:26px}
+    .s6 .y{color:var(--low)} .s6 .p{color:var(--med)} .s6 .n{color:var(--faint)}
+    .s6 .row.hl span:first-child{font-weight:700}
+  </style>
+  <div class="sign"><span class="gate">B</span>El vacío<span class="num"></span></div>
+  <div class="wrap s6">
+    <h2 class="t sm reveal">Hay mucha información de vuelos, pero casi toda llega <span class="v">cuando la demora ya ocurrió</span></h2>
+    <div class="board reveal" style="--d:.25s">
+      <div class="row head"><span>Solución</span><span>Predicción anticipada</span><span>Explica el riesgo</span><span>Vista de flota</span><span>API</span></div>
+      <div class="row"><span>FlightAware Foresight</span><span class="p"><i class="dot"></i>Vuelos ya activos</span><span class="n"><i class="dot"></i>No</span><span class="p"><i class="dot"></i>Productos empresa</span><span class="y"><i class="dot"></i>Paga</span></div>
+      <div class="row"><span>Flightradar24</span><span class="n"><i class="dot"></i>No</span><span class="n"><i class="dot"></i>No</span><span class="p"><i class="dot"></i>Seguimiento</span><span class="y"><i class="dot"></i>Paga</span></div>
+      <div class="row"><span>Google Flights</span><span class="p"><i class="dot"></i>Al comprar</span><span class="n"><i class="dot"></i>No</span><span class="n"><i class="dot"></i>No</span><span class="n"><i class="dot"></i>No</span></div>
+      <div class="row"><span>Hopper</span><span class="p"><i class="dot"></i>Como seguro</span><span class="n"><i class="dot"></i>No</span><span class="n"><i class="dot"></i>No</span><span class="n"><i class="dot"></i>No</span></div>
+      <div class="row"><span>Flighty</span><span class="y"><i class="dot"></i>Vuelo propio</span><span class="p"><i class="dot"></i>Causa general</span><span class="n"><i class="dot"></i>No</span><span class="n"><i class="dot"></i>No</span></div>
+      <div class="row hl"><span class="v">OnTimeAI</span><span class="y"><i class="dot"></i>~6 h antes, cada 15 min</span><span class="y"><i class="dot"></i>SHAP por factor</span><span class="y"><i class="dot"></i>Tablero de ATL</span><span class="y"><i class="dot"></i>REST documentada</span></div>
+    </div>
+  </div>
+  <p class="src">IPI §4.3, Tabla 6. Las herramientas internas de los OCC de aerolíneas no se pudieron relevar.</p>
+</section>
+
+<!-- =========================================================
+     7 · CAMPO Y ALCANCE — Santiago
+     ========================================================= -->
+<section class="slide" data-label="Campo y alcance">
+  <style>
+    .s7 .cols{position:absolute;left:0;right:0;top:240px;display:grid;grid-template-columns:600px 1fr;column-gap:80px}
+    .s7 ol{list-style:none;counter-reset:k}
+    .s7 li{counter-increment:k;display:grid;grid-template-columns:60px 1fr;font:400 29px/1.35 var(--font);margin-bottom:22px}
+    .s7 li::before{content:counter(k);display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--vio-soft);color:var(--vio);font-weight:700;padding-top:4px}
+    .s7 .hours{display:grid;grid-template-columns:repeat(19,1fr);align-items:end;column-gap:8px;height:420px;border-bottom:2px solid var(--line);position:relative}
+    .s7 .hours i{display:block;height:var(--h);background:var(--g2);border-radius:4px 4px 0 0;transform-origin:bottom}
+    .s7 .hours i.k{background:var(--v2)}
+    .slide.visible .s7 .hours i{animation:rise .9s var(--ease) both;animation-delay:calc(.3s + var(--i) * .03s)}
+    .s7 .tag{position:absolute;font:700 30px/1 var(--font);transform:translateX(-50%)}
+    .s7 .hx{display:grid;grid-template-columns:repeat(19,1fr);column-gap:8px;padding-top:10px;font:400 19px/1 var(--font);color:var(--faint);text-align:center}
+  </style>
+  <div class="sign"><span class="gate">B</span>Campo y alcance<span class="num"></span></div>
+  <div class="wrap s7">
+    <h2 class="t sm reveal">En ATL, de 6 a 19 h, la demora <span class="v">se multiplica por 2,4</span></h2>
+    <div class="cols">
+      <div class="reveal" style="--d:.2s">
+        <div class="lab" style="margin-bottom:24px">Consulta con la torre de Córdoba</div>
+        <ol>
+          <li>El problema es relevante.</li>
+          <li>El valor está en la gestión del aeropuerto.</li>
+          <li>Los datos argentinos no permiten seguir al avión.</li>
+        </ol>
+        <div class="card" style="margin-top:20px;padding:28px 34px"><p><b style="color:var(--txt)">Por eso ATL:</b> el más transitado del mundo, con datos públicos por avión.</p></div>
+      </div>
+      <div class="reveal" style="--d:.35s">
+        <div class="lab" style="margin-bottom:60px">% de llegadas con demora ≥ 15 min, por hora de salida (ATL, 2021–2025)</div>
+        <!-- Barras redibujadas de la Figura 3 del IPI; solo las de 06:00 y 19:00 llevan su valor exacto. -->
+        <div class="hours">
+          <span class="tag" style="left:7.9%;bottom:calc(38.6% + 16px)">10,8 %</span>
+          <span class="tag" style="left:76.3%;bottom:calc(92.5% + 16px)">25,9 %</span>
+          <i style="--h:42.5%;--i:0"></i><i class="k" style="--h:38.6%;--i:1"></i><i style="--h:44.6%;--i:2"></i><i style="--h:40.7%;--i:3"></i><i style="--h:50.7%;--i:4"></i><i style="--h:50.7%;--i:5"></i><i style="--h:52.1%;--i:6"></i><i style="--h:54.3%;--i:7"></i><i style="--h:60%;--i:8"></i><i style="--h:65.4%;--i:9"></i><i style="--h:72.1%;--i:10"></i><i style="--h:82.5%;--i:11"></i><i style="--h:85.4%;--i:12"></i><i style="--h:88.9%;--i:13"></i><i class="k" style="--h:92.5%;--i:14"></i><i style="--h:91.1%;--i:15"></i><i style="--h:82.1%;--i:16"></i><i style="--h:78.6%;--i:17"></i><i style="--h:99.6%;--i:18"></i>
+        </div>
+        <div class="hx"><span>05</span><span>06</span><span>07</span><span>08</span><span>09</span><span>10</span><span>11</span><span>12</span><span>13</span><span>14</span><span>15</span><span>16</span><span>17</span><span>18</span><span>19</span><span>20</span><span>21</span><span>22</span><span>23</span></div>
+        <!-- Guion: misma pista, mismas puertas; lo que cambia es la demora acumulada en las rotaciones. Argentina publica datos agregados y sin matrícula. EE. UU. publica cada vuelo desde 1987. -->
+      </div>
+    </div>
+  </div>
+  <p class="src">Elaboración propia sobre BTS 2021–2025 · IPI §4.2, §6.8, Figura 3</p>
+</section>
+
+<!-- =========================================================
+     8 · OBJETIVOS — Santiago
+     ========================================================= -->
+<section class="slide" data-label="Objetivos">
+  <style>
+    .s8 .board{position:absolute;left:0;right:0;top:230px;padding:12px 32px}
+    .s8 .row{grid-template-columns:60px 1fr 430px 250px;min-height:64px;font-size:28px}
+    .s8 .row b{font-weight:700;color:var(--vio)}
+    .s8 .row span:nth-child(3){color:var(--dim);font-size:25px}
+  </style>
+  <div class="sign"><span class="gate">B</span>Objetivos<span class="num"></span></div>
+  <div class="wrap s8">
+    <h2 class="t sm reveal">Ocho objetivos, con metas fijadas <span class="v">antes de ver los resultados</span></h2>
+    <div class="board reveal" style="--d:.2s">
+      <div class="row head"><span>#</span><span>Objetivo</span><span>Meta</span><span>Estado</span></div>
+      <div class="row"><b>1</b><span>Integrar datos históricos de vuelos y clima</span><span>~27 M de vuelos con METAR</span><span class="low"><i class="dot"></i>Cumplido</span></div>
+      <div class="row"><b>2</b><span>Variables sin filtrar el futuro (sin leakage)</span><span>Cobertura de pruebas ≥ 70 %</span><span class="low"><i class="dot"></i>Cumplido*</span></div>
+      <div class="row"><b>3</b><span>Predecir demoras de más de 15 minutos</span><span>AUC ≥ 0,70 en vivo</span><span class="low"><i class="dot"></i>Cumplido</span></div>
+      <div class="row"><b>4</b><span>Reconstruir el historial de cada avión</span><span>Linaje ≥ 90 %</span><span class="low"><i class="dot"></i>Cumplido</span></div>
+      <div class="row"><b>5</b><span>Fuentes en vivo y resultados persistidos</span><span>+32.000 vuelos con resultado</span><span class="low"><i class="dot"></i>Cumplido</span></div>
+      <div class="row"><b>6</b><span>API y tablero con predicciones y cascada</span><span>Listado en menos de 2 s</span><span class="med"><i class="dot"></i>Parcial</span></div>
+      <div class="row"><b>7</b><span>Explicación SHAP en cada predicción</span><span>Factores por vuelo</span><span class="low"><i class="dot"></i>Cumplido</span></div>
+      <div class="row"><b>8</b><span>Documentación técnica y académica</span><span>IPI y repositorios</span><span class="low"><i class="dot"></i>Cumplido</span></div>
+    </div>
+  </div>
+  <p class="src">* En el backend (núcleo de predicción 76,4 %); el frontend quedó en 39,3 %. IPI cap. 5, Tabla 1</p>
+</section>
+
+<!-- =========================================================
+     9 · EL PRODUCTO — Santiago
+     ========================================================= -->
+<section class="slide" data-label="El producto">
+  <style>
+    .s9 .cols{position:absolute;left:0;right:0;top:220px;display:grid;grid-template-columns:560px 1fr;column-gap:60px}
+    .s9 .who{display:flex;flex-direction:column;gap:22px}
+    .s9 .who .card{padding:22px 30px} .s9 .who h3{font-size:31px;margin-bottom:4px} .s9 .who p{font-size:24px;line-height:1.35}
+    .s9 .shots{position:relative;height:610px}
+    .s9 .shots .screen{position:absolute}
+    .s9 .a{left:0;top:0;width:800px} .s9 .b{right:0;bottom:0;width:470px}
+  </style>
+  <div class="sign"><span class="gate">B</span>El producto<span class="num"></span></div>
+  <div class="wrap s9">
+    <h2 class="t sm reveal">Un motor de predicción, <span class="v">dos perfiles y una API</span></h2>
+    <div class="cols">
+      <div class="who reveal" style="--d:.2s">
+        <div class="card"><h3>Operaciones</h3><p>Tablero del día, SHAP y cascada.</p></div>
+        <div class="card"><h3>Viajero</h3><p>Su vuelo, explicado simple. Web y iPhone.</p></div>
+        <div class="card"><h3>API REST</h3><p>33 endpoints para integrar.</p></div>
+      </div>
+      <div class="shots">
+        <div class="screen a reveal" style="--d:.35s"><div class="bar"><i></i><i></i><i></i></div><img src="assets/pantalla-operaciones.png" alt="Tablero de Operaciones con los vuelos del día en ATL"></div>
+        <div class="screen b reveal" style="--d:.55s"><div class="bar"><i></i><i></i><i></i></div><img src="assets/pantalla-viajero.png" alt="Vista Viajero con el buscador de vuelos"></div>
+      </div>
+    </div>
+  </div>
+  <p class="src">Capturas de producción, 13/11/2026 · IPI §7.2.1, Figura 6</p>
+</section>
+
+<!-- =========================================================
+     10 · LA SOLUCIÓN EN UN VISTAZO — Santiago
+     ========================================================= -->
+<section class="slide" data-label="La solución">
+  <style>
+    .s10 .flow{position:absolute;left:0;right:0;top:300px;display:grid;grid-template-columns:repeat(5,1fr);column-gap:30px}
+    .s10 .st{position:relative;background:var(--panel);border-radius:12px;padding:34px 30px;min-height:270px;box-shadow:inset 0 0 0 1.5px var(--edge)}
+    .s10 .st .k{font:700 72px/1 var(--font);color:var(--vio);opacity:.9}
+    .s10 .st h3{font:600 36px/1.1 var(--font);margin:18px 0 16px}
+    .s10 .st p{font:400 25px/1.45 var(--font);color:var(--dim)}
+    .s10 .st:not(:last-child)::after{content:"";position:absolute;right:-26px;top:50%;width:22px;height:22px;border-top:4px solid var(--vio);border-right:4px solid var(--vio);transform:translateY(-50%) rotate(45deg)}
+    .s10 .clock{position:absolute;left:0;right:0;bottom:30px;display:flex;justify-content:center}
+  </style>
+  <div class="sign"><span class="gate">B</span>La solución en un vistazo<span class="num"></span></div>
+  <div class="wrap s10">
+    <h2 class="t sm reveal">Un ciclo completo <span class="v">cada 15 minutos</span></h2>
+    <div class="flow">
+      <div class="st reveal" style="--d:.2s"><div class="k">01</div><h3>Fuentes</h3><p>Vuelos de ATL, METAR y FAA</p></div>
+      <div class="st reveal" style="--d:.3s"><div class="k">02</div><h3>Variables</h3><p>84 variables e historial del avión</p></div>
+      <div class="st reveal" style="--d:.4s"><div class="k">03</div><h3>Modelo</h3><p>LightGBM calibrado y SHAP</p></div>
+      <div class="st reveal" style="--d:.5s"><div class="k">04</div><h3>Ajustes en vivo</h3><p>FAA, salida real y cómo viene el día</p></div>
+      <div class="st reveal" style="--d:.6s"><div class="k">05</div><h3>Publicación</h3><p>API, web y app</p></div>
+    </div>
+    <div class="clock reveal" style="--d:.8s"><span class="pill"><i class="dot" style="color:var(--low);margin-right:0"></i>Cada ciclo dura entre 5 y 9 minutos</span></div>
+  </div>
+  <p class="src">IPI §7.2.2, Figuras 4 y 13</p>
+</section>
+
+<!-- =========================================================
+     11 · ARQUITECTURA — Santiago
+     ========================================================= -->
+<section class="slide" data-label="Arquitectura">
+  <!-- Guion: harvester y predicción escriben live_data.db con CAS por generación; la API y la web leen copias. -->
+  <style>
+    .s11 .dia{position:absolute;left:0;top:200px;width:1180px;height:640px}
+    .s11 .nd{position:absolute;background:var(--panel);border-radius:10px;padding:18px 22px;box-shadow:inset 0 0 0 1.5px var(--edge);font:600 25px/1.2 var(--font)}
+    .s11 .nd small{display:block;font:400 20px/1.3 var(--font);color:var(--dim);margin-top:4px}
+    .s11 .nd.core{box-shadow:inset 0 0 0 3px var(--vio);background:var(--vio-tint)}
+    .s11 .gcp{position:absolute;left:250px;top:0;width:940px;height:650px;border:2px dashed var(--g2);border-radius:16px}
+    .s11 .gcp span{position:absolute;left:24px;top:-15px;background:var(--bg);padding:0 12px;font:500 18px/1 var(--font);letter-spacing:.18em;color:var(--dim);text-transform:uppercase}
+    .s11 svg.links{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+    .s11 .facts{position:absolute;right:0;top:230px;width:440px;display:flex;flex-direction:column;gap:26px}
+    .s11 .facts .kpi .n{font-size:84px}
+  </style>
+  <div class="sign"><span class="gate">B</span>Arquitectura<span class="num"></span></div>
+  <div class="wrap s11">
+    <h2 class="t sm reveal">Serverless en Google Cloud, <span class="v">un escritor a la vez</span></h2>
+    <div class="dia reveal" style="--d:.2s">
+      <div class="gcp"><span>Google Cloud · us-central1</span></div>
+      <svg class="links" viewBox="0 0 1180 640">
+        <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8E8896"/></marker></defs>
+        <g stroke="#A9A4B0" stroke-width="2.5" fill="none" marker-end="url(#ar)">
+          <path d="M200 110H300"/><path d="M200 300H300"/>
+          <path d="M440 145V250"/><path d="M560 330H650"/><path d="M530 145L700 255"/>
+          <path d="M790 370V440"/><path d="M790 540V580"/><path d="M930 500H1020"/>
+        </g>
+      </svg>
+      <div class="nd" style="left:0;top:60px;width:200px">Flightradar24<small>OpenSky, respaldo</small></div>
+      <div class="nd" style="left:0;top:250px;width:200px">METAR · FAA<small>AeroAPI, respaldo</small></div>
+      <div class="nd" style="left:300px;top:60px;width:300px">Harvester 24/7<small>Cloud Run Job</small></div>
+      <div class="nd" style="left:300px;top:250px;width:260px">Predicción<small>Cloud Run Job · cada 15 min</small></div>
+      <div class="nd core" style="left:650px;top:260px;width:280px">live_data.db<small>Cloud Storage · CAS por generación</small></div>
+      <div class="nd" style="left:650px;top:440px;width:280px">API FastAPI<small>Cloud Run · solo lectura</small></div>
+      <div class="nd" style="left:650px;top:580px;width:280px;padding:12px 22px">Web Next.js</div>
+      <div class="nd" style="left:1020px;top:450px;width:150px">iOS · Android<small>Capacitor</small></div>
+      <div class="nd" style="left:300px;top:450px;width:260px">Firebase Auth<small>Google, Apple, correo</small></div>
+    </div>
+    <div class="facts">
+      <div class="kpi reveal" style="--d:.4s"><div class="n v">~2 USD</div><div class="d">por mes: todo escala a cero</div></div>
+      <div class="card reveal" style="--d:.55s;padding:28px 32px"><p>Dos procesos escriben la misma base: publica solo quien no fue pisado; si no, reintenta.</p></div>
+    </div>
+  </div>
+  <p class="src">IPI §7.2.3, Figura 10 (diagrama completo en respaldo)</p>
+</section>
+
+<!-- =========================================================
+     12 · EL MODELO — Lorenzo
+     ========================================================= -->
+<section class="slide" data-label="El modelo">
+  <style>
+    .s12 .cols{position:absolute;left:0;right:0;top:250px;display:grid;grid-template-columns:1080px 1fr;column-gap:80px}
+    .s12 .hbar{--lw:330px;--vw:250px;min-height:84px}
+    .s12 .hbar span:first-child{font:500 30px/1 var(--font)}
+    .s12 .hbar .track{height:40px}
+    .s12 .val small{display:block;margin-top:6px;font:400 21px/1 var(--font);color:var(--dim)}
+  </style>
+  <div class="sign"><span class="gate">C</span>El modelo<span class="num"></span></div>
+  <div class="wrap s12">
+    <h2 class="t sm reveal">LightGBM le ganó a la red neuronal <span class="v">que proponía el anteproyecto</span></h2>
+    <div class="cols">
+      <div class="reveal" style="--d:.2s">
+        <div class="lab" style="margin-bottom:18px">AUC en test · mismo dataset, mismo corte temporal</div>
+        <!-- Escala de las barras: AUC 0,5 → 0 %, AUC 0,9 → 100 % -->
+        <div class="hbar hl" style="--w:90%;--d:.3s"><span>LightGBM v9</span><div class="track"><div class="fill"></div></div><span class="val">0,860<small>~6 min</small></span></div>
+        <div class="hbar" style="--w:80.3%;--d:.4s"><span>XGBoost</span><div class="track"><div class="fill"></div></div><span class="val">0,821<small>~12 min</small></span></div>
+        <div class="hbar" style="--w:77.3%;--d:.5s"><span>Red neuronal (MLP)</span><div class="track"><div class="fill"></div></div><span class="val">0,809<small>~45 min</small></span></div>
+        <div class="hbar" style="--w:72.8%;--d:.6s"><span>Random forest</span><div class="track"><div class="fill"></div></div><span class="val">0,791<small>~8 min</small></span></div>
+        <div class="hbar" style="--w:53%;--d:.7s"><span>Regresión logística</span><div class="track"><div class="fill"></div></div><span class="val">0,712<small>~30 s</small></span></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:24px">
+        <div class="kpi reveal" style="--d:.4s"><div class="n">27 M</div><div class="d">vuelos de entrenamiento, corte temporal 60/20/20</div></div>
+        <div class="kpi reveal" style="--d:.55s"><div class="n">84</div><div class="d">variables: clima, calendario, avión y red</div></div>
+        <div class="card reveal" style="--d:.7s;padding:26px 30px"><p>7× más rápido y explicable con SHAP.</p></div>
+      </div>
+    </div>
+  </div>
+  <p class="src">IPI §7.3, Tabla 14, Anexos C y D</p>
+</section>
+
+<!-- =========================================================
+     13 · COLD START — Lorenzo
+     ========================================================= -->
+<section class="slide" data-label="Cold start">
+  <!-- Guion: AeroAPI cuesta 30–60 USD/mes. Salidas con predicción de 46 % a 92 %. Ventana 30/10–12/11. -->
+  <style>
+    .s13 .chain{position:absolute;left:0;top:250px;display:flex;align-items:center;gap:0}
+    .s13 .leg{background:var(--panel);border-radius:10px;padding:18px 24px;box-shadow:inset 0 0 0 1.5px var(--edge);font:600 27px/1.2 var(--font);white-space:nowrap}
+    .s13 .leg small{display:block;font:400 21px/1.2 var(--font);color:var(--dim)}
+    .s13 .leg.now{box-shadow:inset 0 0 0 3px var(--vio);background:var(--vio-tint)}
+    .s13 .ln{width:70px;height:3px;background:repeating-linear-gradient(90deg,#A9A4B0 0 10px,transparent 10px 18px);position:relative}
+    .s13 .ln::after{content:"";position:absolute;right:-2px;top:-6px;border-left:12px solid #A9A4B0;border-top:7px solid transparent;border-bottom:7px solid transparent}
+    .s13 .ladder{position:absolute;left:0;top:450px;width:860px}
+    .s13 .step{display:grid;grid-template-columns:54px 1fr;align-items:center;font:400 27px/1.3 var(--font);margin-bottom:14px}
+    .s13 .step b{display:grid;place-items:center;width:40px;height:40px;border-radius:8px;background:var(--panel2);color:var(--vio);font-weight:700;padding-top:4px}
+    .s13 .right{position:absolute;right:0;top:420px;width:720px;display:grid;grid-template-columns:1fr 1fr;gap:26px}
+    .s13 .right .kpi .n{font-size:76px}
+    .s13 .right .card{padding:24px 28px}
+    .s13 .right .card p{font-size:24px}
+  </style>
+  <div class="sign"><span class="gate">C</span>Cold start<span class="num"></span></div>
+  <div class="wrap s13">
+    <h2 class="t sm reveal">Sin el historial del avión no hay predicción: <span class="v">hay que ir a buscarlo</span></h2>
+    <div class="chain reveal" style="--d:.2s">
+      <div class="leg">DL1022 · MSP→DTW<small>mismo avión, 3 tramos antes</small></div><div class="ln"></div>
+      <div class="leg">DL877 · DTW→ATL<small>llegó 34 min tarde</small></div><div class="ln"></div>
+      <div class="leg now">Vuelo a predecir<small>sale de ATL</small></div>
+    </div>
+    <div class="ladder reveal" style="--d:.4s">
+      <div class="lab" style="margin-bottom:18px">Si falta el tramo anterior, se baja un escalón</div>
+      <div class="step"><b>1</b><span>Aerolínea + ruta + franja horaria</span></div>
+      <div class="step"><b>2</b><span>Aerolínea + ruta</span></div>
+      <div class="step"><b>3</b><span>Aerolínea</span></div>
+      <div class="step"><b>4</b><span>Promedio global</span></div>
+    </div>
+    <div class="right">
+      <div class="kpi reveal" style="--d:.5s"><div class="n"><span class="flap vio" data-t="92,3%" data-d=".7"></span></div><div class="d">con tramo previo (meta 90 %)</div></div>
+      <div class="kpi reveal" style="--d:.6s"><div class="n">99,5 %</div><div class="d">de 13.438 salidas de ATL</div></div>
+      <div class="card reveal" style="--d:.75s"><h3 style="font-size:30px">Harvester propio</h3><p>1,8 USD por mes.</p></div>
+      <div class="card reveal" style="--d:.85s"><h3 style="font-size:30px">Más antelación</h3><p>De ~46 min a ~6 h antes.</p></div>
+    </div>
+  </div>
+  <!-- La cadena de vuelos es ilustrativa: muestra la idea del chain-walk, no un caso real. -->
+  <p class="src">Cadena ilustrativa · IPI §7.3–7.4 · Flightradar24 no es una API oficial: un despliegue comercial presupuesta AeroAPI</p>
+</section>
+
+<!-- =========================================================
+     14 · EFECTO CASCADA — Lorenzo
+     ========================================================= -->
+<section class="slide" data-label="Efecto cascada">
+  <!-- Guion: 779.777 pares de tramos del mismo avión (BTS 2022–2024); 18.142 rotaciones reales de ATL; dos de cada tres rotaciones de ATL no absorben la demora. F1 por vuelo 31,4 %: saber si ocurre es mucho más difícil. -->
+  <style>
+    .s14 .cols{position:absolute;left:0;right:0;top:250px;display:grid;grid-template-columns:1000px 1fr;column-gap:80px}
+    .s14 .hbar{--lw:250px;--vw:150px;min-height:74px}
+    .s14 .hbar span:first-child{font:500 30px/1.1 var(--font)}
+    .s14 .hbar .track{height:46px;position:relative;overflow:visible}
+    .s14 .hbar .track::after{content:"";position:absolute;left:73.5%;top:-14px;bottom:-14px;width:2px;background:var(--g1)}
+    .s14 .hbar.amp .fill{background:var(--high)}
+    .s14 .hbar.mid .fill{background:var(--med)}
+    .s14 .hbar.abs .fill{background:var(--low)}
+    .s14 .note{font:400 22px/1.3 var(--font);color:var(--dim);padding-left:274px;margin-top:6px}
+    .s14 .vs{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+    .s14 .vs .kpi .n{font-size:96px}
+  </style>
+  <div class="sign"><span class="gate">C</span>Efecto cascada<span class="num"></span></div>
+  <div class="wrap s14">
+    <h2 class="t sm reveal">Con poca holgura, la demora no se absorbe: <span class="v">se amplifica</span></h2>
+    <div class="cols">
+      <div class="reveal" style="--d:.2s">
+        <div class="lab" style="margin-bottom:24px">Demora transferida al tramo siguiente, según el tiempo en tierra</div>
+        <!-- Escala: 136 % = 100 % de la barra; la línea vertical marca 100 % transferido -->
+        <div class="hbar amp" style="--w:100%;--d:.3s"><span>20 a 45 min</span><div class="track"><div class="fill"></div></div><span class="val high">136 %</span></div>
+        <div class="hbar mid" style="--w:71.3%;--d:.45s"><span>70 a 100 min</span><div class="track"><div class="fill"></div></div><span class="val med">97 %</span></div>
+        <div class="hbar abs" style="--w:5.1%;--d:.6s"><span>Más de 3 h</span><div class="track"><div class="fill"></div></div><span class="val low">7 %</span></div>
+        <p class="note">ATL: holgura mediana de 67 min.</p>
+        <div class="screen" style="margin-top:22px;width:640px;margin-left:0"><img src="assets/pantalla-cascada.png" alt="Simulador de cascada en el detalle de un vuelo"></div>
+      </div>
+      <div class="vs">
+        <div class="kpi reveal" style="--d:.5s;grid-column:1/-1"><div class="n"><span class="flap vio" data-t="79,8%" data-d=".7"></span></div><div class="d">F1 al anticipar si el tramo siguiente hereda la demora</div></div>
+        <div class="kpi reveal" style="--d:.65s"><div class="n">28,1</div><div class="d">min de error medio, MAE (referencias: 41,9 y 43,6)</div></div>
+        <div class="kpi reveal" style="--d:.75s"><div class="n dim">31,4 %</div><div class="d">F1 por vuelo individual</div></div>
+      </div>
+    </div>
+  </div>
+  <p class="src">En producción desde el 19/10/2026 (Backend PR #88) · IPI §7.4</p>
+</section>
+
+<!-- =========================================================
+     15 · RESULTADOS — Lorenzo
+     ========================================================= -->
+<section class="slide" data-label="Resultados">
+  <!-- Guion: ventana oficial 30/10–12/11; PR-AUC 0,279 vs. tasa base 0,092; demoras 22 % en entrenamiento vs. 9 % en ATL. -->
+  <style>
+    .s15 .scale{position:absolute;left:0;right:0;top:300px;height:260px}
+    .s15 .axis{position:absolute;left:0;right:0;top:150px;height:6px;background:var(--g3);border-radius:3px}
+    .s15 .axis i{position:absolute;top:0;height:6px;left:50%;right:0;background:var(--low);border-radius:3px}
+    .s15 .tick{position:absolute;top:110px;transform:translateX(-50%);text-align:center}
+    .s15 .tick::before{content:"";display:block;margin:0 auto 10px;width:3px;height:86px;background:currentColor}
+    .s15 .tick b{display:block;font:700 54px/1 var(--font)}
+    .s15 .tick span{display:block;margin-top:8px;font:400 23px/1.3 var(--font);color:var(--dim);white-space:nowrap}
+    .s15 .tick.up{top:-36px} .s15 .tick.up::before{display:none}
+    .s15 .tick.up::after{content:"";display:block;margin:10px auto 0;width:3px;height:70px;background:currentColor}
+    .s15 .ends{position:absolute;left:0;right:0;top:174px;display:flex;justify-content:space-between;font:400 20px/1 var(--font);color:var(--faint)}
+    .s15 .row3{position:absolute;left:0;right:0;bottom:10px;display:grid;grid-template-columns:repeat(4,1fr);column-gap:30px}
+    .s15 .row3 .kpi .n{font-size:72px}
+  </style>
+  <div class="sign"><span class="gate">C</span>Resultados<span class="num"></span></div>
+  <div class="wrap s15">
+    <h2 class="t sm reveal">Supera la meta <span class="v">en operación real</span>, sobre vuelos de verdad</h2>
+    <div class="scale reveal" style="--d:.25s">
+      <!-- Escala lineal: AUC 0,60 a la izquierda, 0,90 a la derecha -->
+      <div class="axis"><i style="left:33.3%"></i></div>
+      <div class="ends"><span>AUC 0,60</span><span>0,90</span></div>
+      <div class="tick dim" style="left:33.3%"><b>0,70</b><span>meta</span></div>
+      <div class="tick up" style="left:57.7%;color:var(--vio)"><b>0,773</b><span style="color:var(--txt)">en vivo · IC 95 %: 0,757–0,789</span></div>
+      <div class="tick" style="left:86.7%;color:var(--txt)"><b>0,86</b><span>en test</span></div>
+    </div>
+    <div class="row3">
+      <div class="kpi reveal" style="--d:.45s"><div class="n">11.354</div><div class="d">vuelos con resultado real</div></div>
+      <div class="kpi reveal" style="--d:.55s"><div class="n">0,074</div><div class="d">Brier: bien calibrado</div></div>
+      <div class="kpi reveal" style="--d:.65s"><div class="n">3×</div><div class="d">PR-AUC sobre la tasa base</div></div>
+      <div class="kpi reveal" style="--d:.75s"><div class="n">22→9 %</div><div class="d">demoras: entrenamiento vs. ATL</div></div>
+    </div>
+  </div>
+  <p class="src">Última predicción antes del despegue de cada vuelo; AUC agrupado de 14 días con bootstrap de 1.000 réplicas · IPI §7.5, Tabla 16</p>
+  <!-- Guion: en septiembre hubo mediciones puntuales de 0,61 a 0,68 sobre ventanas con muy pocas demoras; el IPI las informa todas. -->
+</section>
+
+<!-- =========================================================
+     16 · LA LECCIÓN CENTRAL — Santiago
+     ========================================================= -->
+<section class="slide" data-label="La lección central">
+  <!-- Guion: el 0,86 parecía el final. Cold start: datos nacionales + chain-walk + fallback. Shift: calibración isotónica, ECE −80,9 %. Leakage: usaba predicciones posteriores al despegue. -->
+  <style>
+    .s16 .cards{position:absolute;left:0;right:0;top:330px;display:grid;grid-template-columns:repeat(3,1fr);column-gap:34px}
+    .s16 .card{min-height:300px;padding:44px 42px}
+    .s16 .card .k{font:500 20px/1 var(--font);letter-spacing:.2em;text-transform:uppercase;color:var(--vio);margin-bottom:22px}
+    .s16 .card h3{font-size:44px}
+    .s16 .card p{font-size:29px}
+  </style>
+  <div class="sign"><span class="gate">D</span>La lección central<span class="num"></span></div>
+  <div class="wrap s16">
+    <h2 class="t reveal">Un buen test <span class="v">no garantiza producción</span></h2>
+    <p class="lede reveal" style="--d:.15s">Tres problemas que solo aparecieron en producción.</p>
+    <div class="cards">
+      <div class="card reveal" style="--d:.3s"><div class="k">01 · Cold start</div><h3>El avión que el modelo no conoce</h3><p>Se resolvió con chain-walk y fallback.</p></div>
+      <div class="card reveal" style="--d:.45s"><div class="k">02 · Cambio de distribución</div><h3>22 % de demoras en test, 9 % en ATL</h3><p>Recalibrar bajó el error un 80,9 %.</p></div>
+      <div class="card reveal" style="--d:.6s"><div class="k">03 · Leakage</div><h3>Una métrica que mentía a favor</h3><p>Corregirla bajó el número reportado.</p></div>
+    </div>
+  </div>
+  <p class="src">IPI §7.5, cap. 13</p>
+</section>
+
+<!-- =========================================================
+     17 · CALIDAD — Santiago
+     ========================================================= -->
+<section class="slide" data-label="Calidad">
+  <!-- Guion: detalle con SHAP 1,3 s vs. 0,5 s de meta; picos por arranque en frío; SUS: solo probamos con el equipo. -->
+  <style>
+    .s17 .cols{position:absolute;left:0;right:0;top:240px;display:grid;grid-template-columns:1fr 1fr;column-gap:60px}
+    .s17 .hbar{--lw:200px;--vw:200px;min-height:60px}
+    .s17 .hbar span:first-child{font:500 27px/1 var(--font)}
+    .s17 .board{margin-top:34px}
+    .s17 .row{grid-template-columns:110px 1fr 140px;font-size:26px;min-height:62px}
+    .s17 .row.head{letter-spacing:.12em;font-size:16px;grid-template-columns:110px 1fr 140px}
+    .s17 .miss{display:flex;flex-direction:column;gap:20px}
+    .s17 .miss .card{padding:26px 32px} .s17 .miss h3{font-size:31px;margin-bottom:6px} .s17 .miss p{font-size:25px}
+  </style>
+  <div class="sign"><span class="gate">D</span>Calidad<span class="num"></span></div>
+  <div class="wrap s17">
+    <h2 class="t sm reveal"><span class="v">1.490 pruebas</span> automatizadas y CI que solo deja subir la vara</h2>
+    <div class="cols">
+      <div class="reveal" style="--d:.2s">
+        <div class="lab" style="margin-bottom:14px">Cobertura de líneas · pruebas</div>
+        <div class="hbar hl" style="--w:64.8%;--d:.3s"><span>Harvester</span><div class="track"><div class="fill"></div></div><span class="val">64,8 % · 130</span></div>
+        <div class="hbar hl" style="--w:61.1%;--d:.4s"><span>Backend</span><div class="track"><div class="fill"></div></div><span class="val">61,1 % · 771</span></div>
+        <div class="hbar" style="--w:39.3%;--d:.5s"><span>Frontend</span><div class="track"><div class="fill"></div></div><span class="val">39,3 % · 589</span></div>
+        <div class="board">
+          <div class="row head"><span>Caso</span><span>Ejecutado en producción, 13/11</span><span>Resultado</span></div>
+          <div class="row"><span>CP-01</span><span>Vuelo marcado de riesgo que se demoró</span><span class="low"><i class="dot"></i>Cumple</span></div>
+          <div class="row"><span>CP-02</span><span>AUC ≥ 0,70 y Brier ≤ 0,15 en vivo</span><span class="low"><i class="dot"></i>Cumple</span></div>
+          <div class="row"><span>CP-03</span><span>Listado de vuelos en menos de 2 s</span><span class="med"><i class="dot"></i>Parcial</span></div>
+        </div>
+      </div>
+      <div class="miss reveal" style="--d:.4s">
+        <div class="lab">En curso hacia la entrega final</div>
+        <div class="card"><h3>Latencia</h3><p>Mediana de 2 s; resta bajar los picos del arranque en frío.</p></div>
+        <div class="card"><h3>Cobertura del frontend</h3><p>39,3 % hoy, con meta de 70 %.</p></div>
+        <div class="card"><h3>Validación con usuarios</h3><p>Encuesta SUS en viajes reales, dic. 2026 a ene. 2027.</p></div>
+      </div>
+    </div>
+  </div>
+  <p class="src">Gates: complejidad ≤ 10, duplicación &lt; 5 %, cobertura mínima y 80 % sobre líneas nuevas · k6: p95 de 1,7 s con 20 usuarios · IPI §7.5, Anexo E</p>
+</section>
+
+<!-- =========================================================
+     18 · TRANSICIÓN A LA DEMO — Santiago → Lorenzo
+     ========================================================= -->
+<section class="slide" data-label="Demo">
+  <style>
+    .s18{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 120px}
+    .s18 .board{padding:30px 40px}
+    .s18 .row{grid-template-columns:1fr 520px;min-height:130px}
+    .s18 .row .flap{font-size:64px}
+    .s18 .blink{animation:blink 1.2s steps(2) infinite}
+    @keyframes blink{50%{opacity:.25}}
+  </style>
+  <div class="sign"><svg viewBox="0 0 64 64"><path d="M8 32h40M34 16l16 16-16 16" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="square"/></svg>Demo en vivo<span class="num"></span></div>
+  <div class="s18">
+    <h2 class="t reveal" style="margin-bottom:60px">Veamos un vuelo real de hoy <span class="v">en Atlanta</span></h2>
+    <div class="board reveal" style="--d:.25s">
+      <div class="row head"><span>Destino</span><span>Estado</span></div>
+      <div class="row"><span class="flap" data-t="DEMO EN VIVO" data-d=".5"></span><span class="med blink" style="font:700 54px/1 var(--font)"><i class="dot"></i>EMBARCANDO</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     19 · PRÓXIMOS PASOS — Mateo
+     ========================================================= -->
+<section class="slide" data-label="Próximos pasos">
+  <style>
+    .s19 .road{position:absolute;left:0;right:0;top:300px;display:grid;grid-template-columns:repeat(3,1fr);column-gap:34px}
+    .s19 .h{border-top:6px solid var(--c);padding-top:28px}
+    .s19 .h .lab{color:var(--c);margin-bottom:16px}
+    .s19 .h h3{font:600 40px/1.1 var(--font);margin-bottom:24px}
+    .s19 .h li{list-style:none;font:400 29px/1.35 var(--font);color:var(--dim);margin-bottom:18px;padding-left:30px;position:relative}
+    .s19 .h li::before{content:"";position:absolute;left:0;top:14px;width:12px;height:12px;border-radius:50%;background:var(--c)}
+  </style>
+  <div class="sign"><span class="gate">E</span>Próximos pasos<span class="num"></span></div>
+  <div class="wrap s19">
+    <h2 class="t sm reveal">Lo que sigue, <span class="v">en tres horizontes</span></h2>
+    <div class="road">
+      <div class="h reveal" style="--c:var(--v1);--d:.2s"><div class="lab">Ahora</div><h3>Que el modelo no envejezca</h3><ul><li>Reentrenar con la temporada actual</li><li>Escalar la API, hoy en una sola instancia</li></ul></div>
+      <div class="h reveal" style="--c:var(--vio);--d:.35s"><div class="lab">Siguiente</div><h3>Más cascada, más canales</h3><ul><li>Propagación por aeropuerto, tripulación y puertas</li><li>App de Android en la tienda</li></ul></div>
+      <div class="h reveal" style="--c:var(--v2);--d:.5s"><div class="lab">Después</div><h3>Salir de Atlanta</h3><ul><li>Operar en otros hubs</li><li>Piloto con una aerolínea</li><li>Adaptarlo a Argentina</li></ul></div>
+    </div>
+  </div>
+  <p class="src">IPI cap. 13</p>
+</section>
+
+<!-- =========================================================
+     20 · CAMINO AL MERCADO — Mateo
+     ========================================================= -->
+<section class="slide" data-label="Camino al mercado">
+  <!-- Guion: repago ~41 días con 200 salidas diarias si actúa sobre 1 de cada 20 alertas. Piloto para validar que las alertas cambian decisiones. Costo con AeroAPI Premium. -->
+  <style>
+    .s20 .steps{position:absolute;left:0;right:0;top:260px;display:grid;grid-template-columns:1fr 1fr 1fr;column-gap:30px}
+    .s20 .steps .card{min-height:250px}
+    .s20 .card .k{font:700 64px/1 var(--font);margin:10px 0 18px}
+    .s20 .bottom{position:absolute;left:0;right:0;top:660px;display:grid;grid-template-columns:1fr 1fr;column-gap:30px}
+  </style>
+  <div class="sign"><span class="gate">E</span>Camino al mercado<span class="num"></span></div>
+  <div class="wrap s20">
+    <h2 class="t sm reveal">Dos clientes B2B <span class="v">alcanzan el equilibrio</span></h2>
+    <div class="steps">
+      <div class="card reveal" style="--d:.2s"><div class="lab">1 · Viajeros</div><div class="k">3 USD</div><p>por mes, freemium</p></div>
+      <div class="card reveal" style="--d:.35s"><div class="lab">2 · Piloto B2B</div><div class="k">1.500 USD</div><p>por mes por aerolínea</p></div>
+      <div class="card reveal" style="--d:.5s"><div class="lab">3 · Para la aerolínea</div><div class="k v">~41 días</div><p>de repago para la aerolínea</p></div>
+    </div>
+    <div class="bottom reveal" style="--d:.7s">
+      <div class="card" style="padding:26px 32px"><p><b style="color:var(--txt)">Supuesto crítico:</b> que actúen sobre las alertas. Sin medir.</p></div>
+      <div class="card" style="padding:26px 32px"><p><b style="color:var(--txt)">Costo real:</b> ~13.500 USD/año con AeroAPI.</p></div>
+    </div>
+  </div>
+  <p class="src">IPI cap. 9, Anexo H</p>
+</section>
+
+<!-- =========================================================
+     21 · CONCLUSIÓN — Mateo
+     ========================================================= -->
+<section class="slide" data-label="Conclusión">
+  <style>
+    .s21 .cols{position:absolute;left:0;right:0;top:300px;display:grid;grid-template-columns:repeat(3,1fr);column-gap:34px}
+    .s21 .card{min-height:300px}
+    .s21 .card .lab{color:var(--vio);margin-bottom:20px}
+    .s21 .card p{font-size:30px;line-height:1.45}
+  </style>
+  <div class="sign"><span class="gate">E</span>Conclusión<span class="num"></span></div>
+  <div class="wrap s21">
+    <h2 class="t reveal">Un modelo termina <span class="v">cuando se lo mide contra la realidad</span></h2>
+    <div class="cols">
+      <div class="card reveal" style="--d:.2s"><div class="lab">Logrado</div><p>En producción: predice, explica y se mide cada día.</p></div>
+      <div class="card reveal" style="--d:.35s"><div class="lab">Aprendido</div><p>Predecir la demora es difícil; predecir su propagación, mucho menos.</p></div>
+      <div class="card reveal" style="--d:.5s"><div class="lab">Siguiente</div><p>Reentrenar, piloto con una aerolínea, otros aeropuertos.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     22 · CIERRE — Mateo
+     ========================================================= -->
+<section class="slide" data-label="Cierre">
+  <style>
+    .s22{position:absolute;inset:96px 0 0 0;display:grid;grid-template-columns:1fr 420px;align-items:center;padding:0 120px;column-gap:100px}
+    .s22 h2{font:700 190px/.9 var(--font);letter-spacing:-.04em}
+    .s22 .q{background:#fff;border-radius:12px;padding:26px;text-align:center;box-shadow:inset 0 0 0 1.5px var(--edge)}
+    .s22 .q img{width:100%;display:block}
+    .s22 .q span{display:block;margin-top:14px;font:600 24px/1.2 var(--font);color:#111}
+    .s22 .meta{margin-top:50px;font:400 27px/1.6 var(--font);color:var(--dim)}
+    .s22 .logos{display:flex;align-items:center;gap:40px;margin-top:50px}
+    .s22 .logos img.i{width:96px;height:96px;border-radius:22px}
+    .s22 .logos img.u{height:78px}
+  </style>
+  <div class="sign"><svg viewBox="0 0 64 64"><path d="M8 32h40M34 16l16 16-16 16" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="square"/></svg>Llegada<span class="num"></span></div>
+  <div class="s22">
+    <div>
+      <h2 class="reveal">Gracias<span class="v">.</span></h2>
+      <p class="meta reveal" style="--d:.2s">Santiago Carranza · Lorenzo Galaverna · Facundo Oliva Marchetto · Mateo Pappalardo<br>Directores: Ignacio Luciano Carreño · Federico Eduardo Porrini · Leandro Juarez</p>
+      <div class="logos reveal" style="--d:.35s"><img class="i" src="assets/ontimeai-icon.png" alt="OnTimeAI"><img class="u" src="assets/ucc-color.png" alt="Universidad Católica de Córdoba"></div>
+    </div>
+    <div class="q reveal" style="--d:.45s"><img src="assets/qr-web.png" alt="Código QR a la web de OnTimeAI"><span>Probalo en la web</span></div>
+  </div>
+</section>
+
+<!-- =========================================================
+     RESPALDO (después del cierre, solo para preguntas)
+     ========================================================= -->
+<section class="slide" data-label="Respaldo: arquitectura" data-backup>
+  <style>.r1 .white{position:absolute;left:120px;right:120px;top:140px;bottom:60px;background:#fff;border-radius:14px;padding:24px;display:grid;place-items:center}</style>
+  <div class="sign"><span class="gate">R</span>Respaldo · Arquitectura de despliegue<span class="num"></span></div>
+  <div class="r1"><div class="white"><img src="assets/arquitectura-despliegue.png" alt="Diagrama completo de la arquitectura de despliegue" style="max-height:860px"></div></div>
+</section>
+
+<section class="slide" data-label="Respaldo: decisiones" data-backup>
+  <style>
+    .r2 .board{position:absolute;left:0;right:0;top:120px}
+    .r2 .row{grid-template-columns:230px 330px 380px 1fr;font-size:25px;min-height:84px}
+  </style>
+  <div class="sign"><span class="gate">R</span>Respaldo · Decisiones tecnológicas<span class="num"></span></div>
+  <div class="wrap r2">
+    <h2 class="t sm">Cada elección, con su alternativa descartada</h2>
+    <div class="board">
+      <div class="row head"><span>Necesidad</span><span>Elegido</span><span>Descartado</span><span>Motivo</span></div>
+      <div class="row"><span>API</span><span>FastAPI</span><span class="dim">Django, Flask</span><span>Tipos, async y OpenAPI nativos</span></div>
+      <div class="row"><span>Interfaz</span><span>Next.js + Tailwind</span><span class="dim">SPA pura</span><span>BFF: el token nunca llega al navegador</span></div>
+      <div class="row"><span>Persistencia</span><span>SQLite en Cloud Storage</span><span class="dim">PostgreSQL gestionado</span><span>Un escritor a la vez; costo en reposo casi nulo</span></div>
+      <div class="row"><span>Cómputo</span><span>Cloud Run</span><span class="dim">VMs; Vercel y Render</span><span>Escala a cero y corre jobs programados</span></div>
+      <div class="row"><span>Procesamiento</span><span>Micro-batch 15 min</span><span class="dim">Streaming</span><span>Las fuentes no cambian más rápido</span></div>
+      <div class="row"><span>Autenticación</span><span>Firebase + JWT propio</span><span class="dim">Contraseñas propias, API key</span><span>Menos riesgo, multiusuario real</span></div>
+      <div class="row"><span>Móvil</span><span>Capacitor</span><span class="dim">Nativo, React Native, Flutter</span><span>Reusa la web y admite actualizaciones remotas</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-label="Respaldo: escenarios" data-backup>
+  <style>
+    .r3 .board{position:absolute;left:0;right:0;top:230px}
+    .r3 .row{grid-template-columns:200px repeat(5,1fr);min-height:90px}
+  </style>
+  <div class="sign"><span class="gate">R</span>Respaldo · Escenarios económicos<span class="num"></span></div>
+  <div class="wrap r3">
+    <h2 class="t sm">Desarrollo: 8.550 USD (570 h). Equilibrio: 2 clientes B2B</h2>
+    <div class="board">
+      <div class="row head"><span>Escenario</span><span>B2B</span><span>B2C</span><span>Ingresos/año</span><span>Costos/año</span><span>Margen</span></div>
+      <div class="row"><span>Bajo</span><span>1</span><span>0</span><span>18.000 USD</span><span>21.630 USD</span><span class="high">−20,2 %</span></div>
+      <div class="row"><span>Medio</span><span>3</span><span>300</span><span>63.149 USD</span><span>24.510 USD</span><span class="low">61,2 %</span></div>
+      <div class="row"><span>Alto</span><span>6</span><span>2.000</span><span>168.996 USD</span><span>29.520 USD</span><span class="low">82,5 %</span></div>
+    </div>
+    <p class="lede" style="position:absolute;top:640px">Si la efectividad fuera diez veces menor, el repago pasa de 41 a 406 días y el beneficio queda por debajo de la cuota. IPI cap. 9, Anexo H.</p>
+  </div>
+</section>
+
+</main>
+</div>
+
+<div class="progress" id="progress"></div>
+<div class="edit-hotzone" id="editHotzone"></div>
+<button class="edit-toggle" id="editToggle" title="Modo edición (E)">Editar</button>
+
+<script>
+/* ===========================================================
+   PALETAS SPLIT-FLAP
+   Cada .flap[data-t] se convierte en una celda por carácter.
+   data-d = demora inicial (s); se reanima cada vez que se muestra la diapositiva.
+   =========================================================== */
+document.querySelectorAll('.flap[data-t]').forEach(el => {
+  const base = parseFloat(el.dataset.d || '0.4');
+  [...el.dataset.t].forEach((ch, i) => {
+    const c = document.createElement('i');
+    if (ch === ' ') c.className = 'sp';
+    c.textContent = ch === ' ' ? '' : ch;
+    c.style.animationDelay = (base + i * 0.06) + 's';
+    el.appendChild(c);
+  });
+});
+
+/* ===========================================================
+   CONTROLADOR DE LA PRESENTACIÓN
+   Teclado (flechas, espacio, PgUp/PgDn, Inicio/Fin), toque, rueda.
+   Las diapositivas de respaldo quedan después del cierre.
+   =========================================================== */
+class SlidePresentation {
+  constructor() {
+    this.slides = [...document.querySelectorAll('.slide')];
+    this.stage = document.getElementById('deckStage');
+    this.progress = document.getElementById('progress');
+    this.main = this.slides.filter(s => !s.hasAttribute('data-backup')).length;
+    this.current = 0;
+    this.numberSlides();
+    this.setupStageScale();
+    this.setupKeyboardNav();
+    this.setupTouchNav();
+    this.setupWheelNav();
+    const fromHash = parseInt(location.hash.slice(1), 10);
+    this.showSlide(Number.isFinite(fromHash) ? fromHash - 1 : 0);
+  }
+  numberSlides() {
+    let r = 0;
+    this.slides.forEach((s, i) => {
+      const num = s.querySelector('.sign .num');
+      if (!num || num.textContent.trim()) return;
+      num.textContent = s.hasAttribute('data-backup') ? `R${++r}` : `${String(i + 1).padStart(2, '0')} / ${this.main}`;
+    });
+  }
+  setupStageScale() {
+    const scale = () => {
+      const f = Math.min(innerWidth / 1920, innerHeight / 1080);
+      this.stage.style.transform = `translate(${(innerWidth - 1920 * f) / 2}px, ${(innerHeight - 1080 * f) / 2}px) scale(${f})`;
+    };
+    scale();
+    addEventListener('resize', scale);
+  }
+  setupKeyboardNav() {
+    document.addEventListener('keydown', e => {
+      if (e.target.isContentEditable) return;
+      if (['ArrowRight', 'ArrowDown', ' ', 'PageDown'].includes(e.key)) { e.preventDefault(); this.showSlide(this.current + 1); }
+      if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); this.showSlide(this.current - 1); }
+      if (e.key === 'Home') this.showSlide(0);
+      if (e.key === 'End') this.showSlide(this.main - 1);
+    });
+  }
+  setupTouchNav() {
+    let x0 = null;
+    addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
+    addEventListener('touchend', e => {
+      if (x0 === null) return;
+      const dx = e.changedTouches[0].clientX - x0;
+      if (Math.abs(dx) > 50) this.showSlide(this.current + (dx < 0 ? 1 : -1));
+      x0 = null;
+    });
+  }
+  setupWheelNav() {
+    let lock = false;
+    addEventListener('wheel', e => {
+      if (lock || Math.abs(e.deltaY) < 30) return;
+      lock = true; setTimeout(() => lock = false, 700);
+      this.showSlide(this.current + (e.deltaY > 0 ? 1 : -1));
+    }, { passive: true });
+  }
+  showSlide(i) {
+    this.current = Math.max(0, Math.min(i, this.slides.length - 1));
+    this.slides.forEach((s, k) => {
+      const on = k === this.current;
+      s.classList.toggle('active', on);
+      s.classList.remove('visible');
+      if (on) { void s.offsetWidth; s.classList.add('visible'); }
+    });
+    history.replaceState(null, '', '#' + (this.current + 1));
+    this.progress.style.width = `${Math.min(100, (this.current + 1) / this.main * 100)}%`;
+  }
+}
+const deck = new SlidePresentation();
+
+/* ===========================================================
+   EDICIÓN EN EL NAVEGADOR
+   E o la esquina superior izquierda: activa la edición de textos.
+   Ctrl/Cmd+S: descarga el HTML con los cambios.
+   =========================================================== */
+const editor = {
+  isActive: false,
+  targets: () => document.querySelectorAll('.slide h1,.slide h2,.slide h3,.slide p,.slide li,.slide .row > span:not(.flap),.slide .lab,.slide .d,.slide .n'),
+  toggleEditMode() {
+    this.isActive = !this.isActive;
+    document.body.classList.toggle('editing', this.isActive);
+    document.getElementById('editToggle').classList.toggle('active', this.isActive);
+    this.targets().forEach(el => this.isActive ? el.setAttribute('contenteditable', 'true') : el.removeAttribute('contenteditable'));
+  },
+  save() {
+    if (this.isActive) this.toggleEditMode();
+    document.querySelectorAll('.flap[data-t]').forEach(el => el.innerHTML = '');
+    const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+    const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([html], { type: 'text/html' })), download: 'index.html' });
+    a.click();
+    location.reload();
+  }
+};
+const toggle = document.getElementById('editToggle'), hot = document.getElementById('editHotzone');
+let hideT = null;
+const hideLater = () => { hideT = setTimeout(() => { if (!editor.isActive) toggle.classList.remove('show'); }, 400); };
+toggle.addEventListener('click', () => editor.toggleEditMode());
+hot.addEventListener('click', () => editor.toggleEditMode());
+hot.addEventListener('mouseenter', () => { clearTimeout(hideT); toggle.classList.add('show'); });
+hot.addEventListener('mouseleave', hideLater);
+toggle.addEventListener('mouseenter', () => clearTimeout(hideT));
+toggle.addEventListener('mouseleave', hideLater);
+document.addEventListener('keydown', e => {
+  if ((e.key === 'e' || e.key === 'E') && !e.target.isContentEditable) editor.toggleEditMode();
+  if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); editor.save(); }
+});
+</script>
+</body>
+</html>
